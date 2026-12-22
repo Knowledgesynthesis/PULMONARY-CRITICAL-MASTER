@@ -106,9 +106,9 @@ const PRE: Record<PreId, { l: string; a: Omit<O.Attack, 'age'> }> = {
   calm: { l: 'Quiet and "settling"', a: { speech: 1, lies: false, mind: 1, cyanosis: false, accessory: false, silent: true, rr: 18, hr: 122, spo2: 91, pef: 24, pram: { supra: 0, scal: 0, air: 3, wheeze: 3 } } },
 };
 const NEXT: { title: string; body: string }[] = [
-  { title: 'Treat, recheck, send home with a better plan', body: 'Salbutamol 4 puffs by spacer, one at a time (or budesonide-formoterol 160/4.5, 2 puffs, from 6 years). No oxygen at SpO2 92% or more. Fix the preventer before discharge.' },
-  { title: 'Treat for an hour, then measure again', body: 'Salbutamol 4-6 puffs or 2.5 mg nebulized, up to 3 times 20-30 min apart; add ipratropium; oral steroid now. Oxygen only below 92%, to 92-95%.' },
-  { title: 'Transfer or resuscitation bay now', body: 'Salbutamol 6-10 puffs or 5 mg nebulized every 20-30 min with ipratropium; systemic steroid; oxygen to 92-95%. IV magnesium if the first round fails.' },
+  { title: 'Treat, recheck, send home with a better plan', body: 'Albuterol 4 puffs by spacer, one at a time (or budesonide-formoterol 160/4.5, 2 puffs, from 6 years). No oxygen at SpO2 92% or more. Fix the preventer before discharge.' },
+  { title: 'Treat for an hour, then measure again', body: 'Albuterol 4-6 puffs or 2.5 mg nebulized, up to 3 times 20-30 min apart; add ipratropium; oral steroid now. Oxygen only below 92%, to 92-95%.' },
+  { title: 'Transfer or resuscitation bay now', body: 'Albuterol 6-10 puffs or 5 mg nebulized every 20-30 min with ipratropium; systemic steroid; oxygen to 92-95%. IV magnesium if the first round fails.' },
   { title: 'Call intensive care while you treat', body: 'Everything in the severe column at once, IV magnesium, and an airway-skilled team at the bedside. Drowsiness, cyanosis or a silent chest does not wait for the second nebulizer.' },
 ];
 const SPEECH = [['I started wheezing after', 'football practice today.'], ['started... after football...', ''], ['can\'t...', '']];
@@ -211,7 +211,7 @@ function AttackGrader() {
             <Item label="Accessory muscles" on={a.accessory} onChange={(v) => set({ accessory: v })} />
             <Item label="Silent chest" on={a.silent} onChange={(v) => set({ silent: v })} />
             <Item label="Drowsy or confused" on={!!a.mind} onChange={(v) => set({ mind: v ? 1 : 0 })} />
-            <Item label="Cyanosed" on={a.cyanosis} onChange={(v) => set({ cyanosis: v })} />
+            <Item label="Cyanotic" on={a.cyanosis} onChange={(v) => set({ cyanosis: v })} />
           </div>
           <Slider label="SpO2 on air" value={a.spo2} min={78} max={100} unit="%" onChange={(v) => set({ spo2: v })} />
           <Slider label="Respiratory rate" value={a.rr} min={8} max={60} unit="/min" onChange={(v) => set({ rr: v })} />
@@ -256,7 +256,7 @@ const CLOCK: Record<'a' | 'b' | 'c' | 'd', ClockCase> = {
   c: { l: 'Adult, PEF 30%', who: '45-year-old, 82 kg, intubated for asthma two years ago. SpO2 89% on air.', kg: 82, adult: true, pef: 30, resp: 0.1 },
   d: { l: 'Teenager, PEF 62%', who: '14-year-old, 50 kg. Talks in phrases, SpO2 94% on air.', kg: 50, adult: true, pef: 62, resp: 1 },
 };
-const RX: { k: O.Rx; l: string }[] = [{ k: 'o2', l: 'Oxygen to 92-95%' }, { k: 'saba', l: 'Salbutamol' }, { k: 'ipra', l: 'Ipratropium' }, { k: 'steroid', l: 'Systemic steroid' }, { k: 'mg', l: 'IV magnesium' }, { k: 'abx', l: 'Antibiotic' }, { k: 'sedate', l: 'Sedative for anxiety' }];
+const RX: { k: O.Rx; l: string }[] = [{ k: 'o2', l: 'Oxygen to 92-95%' }, { k: 'saba', l: 'Albuterol' }, { k: 'ipra', l: 'Ipratropium' }, { k: 'steroid', l: 'Systemic steroid' }, { k: 'mg', l: 'IV magnesium' }, { k: 'abx', l: 'Antibiotic' }, { k: 'sedate', l: 'Sedative for anxiety' }];
 const rxDose = (k: O.Rx, c: ClockCase, sev: boolean): string => {
   switch (k) {
     case 'o2': return 'Titrate; not needed at 92% or more';
@@ -287,8 +287,8 @@ function AttackClock() {
   const flip = (k: O.Rx) => setPlan((p) => p.map((s, i) => (i === slot ? { ...s, [k]: !s[k] } : s)));
   const right: Disp = O.canGoHome(now.pef, now.air, 1) ? 'home' : now.pef < 40 ? 'icu' : 'ward';
   const review: { ok: boolean; text: string }[] = done ? [
-    { ok: !!plan[0].saba, text: plan[0].saba ? 'Salbutamol at time zero.' : 'No salbutamol at time zero: the spasm went untreated for the first minutes.' },
-    { ok: [0, 1, 2].every((i) => plan[i].saba), text: [0, 1, 2].every((i) => plan[i].saba) ? 'Three doses in the first hour, when the response is steepest.' : 'The first hour needs salbutamol every 20 min: up to 3 doses, 20-30 min apart.' },
+    { ok: !!plan[0].saba, text: plan[0].saba ? 'Albuterol at time zero.' : 'No albuterol at time zero: the spasm went untreated for the first minutes.' },
+    { ok: [0, 1, 2].every((i) => plan[i].saba), text: [0, 1, 2].every((i) => plan[i].saba) ? 'Three doses in the first hour, when the response is steepest.' : 'The first hour needs albuterol every 20 min: up to 3 doses, 20-30 min apart.' },
     { ok: !!plan[0].steroid || !!plan[1].steroid, text: plan[0].steroid || plan[1].steroid ? 'Steroid early. It treats the swelling and needs hours, which is why it goes in first.' : given('steroid', 5) ? 'The steroid went in late, so its effect arrives late.' : 'No steroid: spasm improved, swelling did not. This is how patients relapse tonight.' },
     { ok: given('ipra', 5), text: given('ipra', 5) ? 'Ipratropium added in the first hour: 28% fewer admissions in adults, 27% in children (Cochrane).' : 'Ipratropium was missed. In moderate and severe attacks it prevents admissions.' },
     { ok: c.pef >= 50 || given('mg', 5), text: given('mg', 5) ? (c.pef < 50 ? 'Magnesium used in a severe attack with an incomplete response.' : 'Magnesium was not needed here: reserve it for severe attacks or a poor first hour.') : c.pef < 50 ? 'PEF started under 50%: IV magnesium belongs in this attack if the first hour falls short.' : 'No magnesium needed.' },
@@ -335,11 +335,11 @@ function AttackClock() {
             </>
           ) : (
             <>
-              <Segmented value={disp ?? ('' as Disp)} label="One hour after the last salbutamol: where now?" onChange={setDisp} options={[{ v: 'home', l: 'Home' }, { v: 'ward', l: 'Admit' }, { v: 'icu', l: 'ICU review' }]} />
+              <Segmented value={disp ?? ('' as Disp)} label="One hour after the last albuterol: where now?" onChange={setDisp} options={[{ v: 'home', l: 'Home' }, { v: 'ward', l: 'Admit' }, { v: 'icu', l: 'ICU review' }]} />
               {disp && (
                 <div className="mt-2">
                   <Verdict tone={disp === right ? 'ok' : 'stop'} title={disp === right ? 'Right place' : `Better: ${right === 'home' ? 'home' : right === 'ward' ? 'admit' : 'ICU review'}`}>
-                    PEF {n0(now.pef)}% (needs over 70%), SpO2 {n0(now.air)}% on air (needs 92% or more), 1 h since salbutamol (needs 1-2 h).{' '}
+                    PEF {n0(now.pef)}% (needs over 70%), SpO2 {n0(now.air)}% on air (needs 92% or more), 1 h since albuterol (needs 1-2 h).{' '}
                     {right === 'home' ? 'All met. Go home on ICS-containing treatment, finish the steroid course, review in 2-7 days (children 2-5).' : right === 'ward' ? 'Discharge criteria are not met: keep treating, repeat magnesium decisions with a senior, recheck hourly.' : 'Peak flow is still under 40% after full treatment: gas, intensive care review, and watch for drowsiness.'}
                     {cid === 'c' && ' A past intubation for asthma lowers the threshold to admit.'}
                   </Verdict>
@@ -858,8 +858,8 @@ type Grp = 'bd' | 'ster' | 'abx' | 'o2' | 'vte' | 'abg';
 interface Opt { k: string; l: string; g: (p: (typeof OPATS)[OPat]) => { ok: 'yes' | 'part' | 'no'; why: string } }
 const ORD: { k: Grp; l: string; opts: Opt[] }[] = [
   { k: 'bd', l: 'Bronchodilator', opts: [
-    { k: 'both', l: 'Salbutamol + ipratropium, nebulizer driven by air', g: () => ({ ok: 'yes', why: 'Short-acting beta-agonist with or without ipratropium (0.25-0.5 mg every 4-6 h) comes first. Drive the nebulizer with air, as in the Austin trial, and leave nasal oxygen on.' }) },
-    { k: 'o2neb', l: 'Salbutamol nebulized with 8 L/min oxygen', g: () => ({ ok: 'no', why: 'Right drug, wrong gas: each nebulizer becomes 10 minutes of uncontrolled oxygen.' }) },
+    { k: 'both', l: 'Albuterol + ipratropium, nebulizer driven by air', g: () => ({ ok: 'yes', why: 'Short-acting beta-agonist with or without ipratropium (0.25-0.5 mg every 4-6 h) comes first. Drive the nebulizer with air, as in the Austin trial, and leave nasal oxygen on.' }) },
+    { k: 'o2neb', l: 'Albuterol nebulized with 8 L/min oxygen', g: () => ({ ok: 'no', why: 'Right drug, wrong gas: each nebulizer becomes 10 minutes of uncontrolled oxygen.' }) },
     { k: 'theo', l: 'IV aminophylline', g: () => ({ ok: 'no', why: 'GOLD 2026 recommends against methylxanthines: side effects without clear benefit.' }) },
   ] },
   { k: 'ster', l: 'Steroid', opts: [

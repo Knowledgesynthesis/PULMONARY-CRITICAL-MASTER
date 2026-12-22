@@ -325,7 +325,7 @@ const cShock: CaseFile[] = [
         choices: [
           { text: 'Measure a lactate, examine the perfusion, and treat for sepsis', correct: true, feedback: 'Right. Shock is a perfusion failure, not a pressure. A refill time above 3 s with fever and confusion is enough to act on.' },
           { text: 'Observe on the ward, since the blood pressure is normal', feedback: 'A normal pressure is the commonest reason septic shock is recognized late. Compensation hides it until it fails.' },
-          { text: 'Give paracetamol and reassess in 2 hours', feedback: 'Treating the temperature does nothing for the perfusion and delays antimicrobials in a patient who probably has sepsis.' },
+          { text: 'Give acetaminophen and reassess in 2 hours', feedback: 'Treating the temperature does nothing for the perfusion and delays antimicrobials in a patient who probably has sepsis.' },
           { text: 'Order a CT of the abdomen and chest before any blood tests or antimicrobials', feedback: 'Imaging may follow, but it must not delay the lactate, the cultures and the first dose of antimicrobial.' },
         ],
       },

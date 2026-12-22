@@ -585,8 +585,8 @@ export function shots(month: number, who: Who, ga: number): Shot[] {
   }
   if (who === 'toddler') out.push({ name: 'RSV antibody', say: rsvInf ? 'now' : 'later', text: `Second season, high risk only: nirsevimab 200 mg${rsvInf ? '.' : ', from October.'}` });
   if (who === 'preg') {
-    const inSeason = month >= 9 || month === 1; const inGa = ga >= 32 && ga < 37;
-    out.push({ name: 'RSV (Abrysvo)', say: inSeason && inGa ? 'now' : inSeason && ga < 32 ? 'later' : 'no', text: !inSeason ? 'Given September to January only. The baby can have an antibody instead.' : inGa ? 'One dose at 32 weeks 0 days to 36 weeks 6 days.' : ga < 32 ? 'Wait for week 32.' : 'Past 36 weeks 6 days: plan an antibody for the baby.' });
+    const inSeason = month >= 9 || month <= 2; const inGa = ga >= 32 && ga < 37;
+    out.push({ name: 'RSV (Abrysvo)', say: inSeason && inGa ? 'now' : inSeason && ga < 32 ? 'later' : 'no', text: !inSeason ? 'Given September 1 to March 1 only (2026-27). The baby can have an antibody instead.' : inGa ? 'One dose at 32 weeks 0 days to 36 weeks 6 days.' : ga < 32 ? 'Wait for week 32.' : 'Past 36 weeks 6 days: plan an antibody for the baby.' });
   }
   if (who === 'risk50') out.push({ name: 'RSV', say: 'any', text: 'Age 50 to 74 with increased risk: one lifetime dose.' });
   if (who === 'a75') out.push({ name: 'RSV', say: 'any', text: 'Everyone 75 and over: one lifetime dose.' });

@@ -137,7 +137,7 @@ const cDx: CaseFile[] = [
     { prompt: 'A 15-year-old girl has two days of dyspnea and fainted on the stairs. She started a combined pill 10 weeks ago and has nephrotic syndrome in relapse.', data: [{ label: 'HR', value: '128/min', flag: 'high' }, { label: 'BP', value: '104/66 mmHg' }, { label: 'RR', value: '30/min', flag: 'high' }, { label: 'SpO2', value: '91% on air', flag: 'low' }], choices: [
       { text: 'Anxiety: teach slow breathing and observe', feedback: 'Anxiety does not cause hypoxemia. An SpO2 of 91% needs a cause.' },
       { text: 'PE: two strong clues and syncope', correct: true, feedback: 'Estrogen and nephrotic syndrome raise clot risk, and syncope with hypoxemia suggests a large clot.' },
-      { text: 'Asthma: give salbutamol and reassess later', feedback: 'There is no wheeze or history given, and asthma does not explain the syncope.' }] },
+      { text: 'Asthma: give albuterol and reassess later', feedback: 'There is no wheeze or history given, and asthma does not explain the syncope.' }] },
     { prompt: 'A colleague has already sent a D-dimer: 380 ng/mL FEU, normal. What do you make of it?', choices: [
       { text: 'PE is excluded, look elsewhere', feedback: 'In children with proven PE, 15% had a normal D-dimer. Here suspicion is high as well.' },
       { text: 'Repeat it with a pediatric cut-off', feedback: 'There is no validated pediatric cut-off.' },

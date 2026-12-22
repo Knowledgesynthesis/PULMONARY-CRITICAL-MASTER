@@ -25,7 +25,7 @@ export function gradeAttack(a: Attack): { cls: Cls; hits: { cls: Cls; text: stri
   const hits: { cls: Cls; text: string }[] = [];
   const kid = a.age !== 'adult';
   if (a.mind) hits.push({ cls: 3, text: 'Drowsy or confused' });
-  if (a.cyanosis) hits.push({ cls: 3, text: 'Cyanosed' });
+  if (a.cyanosis) hits.push({ cls: 3, text: 'Cyanotic' });
   if (a.silent) hits.push({ cls: 2, text: 'Silent chest' });
   if (a.speech === 2) hits.push({ cls: 2, text: 'Cannot speak, drink or lie down' });
   if (a.spo2 < 92) hits.push({ cls: 2, text: `SpO2 ${a.spo2}%, below 92%` });
@@ -56,7 +56,7 @@ export function btsAdult(a: Attack): { lvl: 0 | 1 | 2; why: string[] } {
 }
 
 /* ───────────── asthma drug doses */
-/** Nebulised salbutamol (mg): 0.15 mg/kg, minimum 2.5, maximum 5. */
+/** Nebulized albuterol (mg): 0.15 mg/kg, minimum 2.5, maximum 5. */
 export const salbNeb = (kg: number) => clamp(round(0.15 * kg, 1), 2.5, 5);
 /** Prednisolone (mg/day): child 1-2 mg/kg, maximum 40; adult 40-50 (returns 50). */
 export const predDose = (kg: number, adult: boolean, perKg = 1) => (adult ? 50 : Math.min(40, round(perKg * kg, 0)));
@@ -64,7 +64,7 @@ export const predDose = (kg: number, adult: boolean, perKg = 1) => (adult ? 50 :
 export const dexDose = (kg: number) => Math.min(16, round(0.6 * kg, 1));
 /** IV magnesium sulfate (mg): child 50 mg/kg, maximum 2000; adult 2000. */
 export const mgDose = (kg: number, adult: boolean, perKg = 50) => (adult ? 2000 : Math.min(2000, Math.round(perKg * kg)));
-/** Nebulised ipratropium (mg): 0.25 under 30 kg, 0.5 from 30 kg. */
+/** Nebulized ipratropium (mg): 0.25 under 30 kg, 0.5 from 30 kg. */
 export const ipraDose = (kg: number) => (kg < 30 ? 0.25 : 0.5);
 /** Intramuscular epinephrine for anaphylaxis (mg): 0.01 mg/kg, maximum 0.5. */
 export const epiDose = (kg: number) => Math.min(0.5, round(0.01 * kg, 2));
@@ -94,7 +94,7 @@ export function attackCourse(pef0: number, resp: number, plan: Partial<Record<Rx
   }
   return out;
 }
-/** GINA 2026 discharge gate, 1-2 h after the last salbutamol dose. */
+/** GINA 2026 discharge gate, 1-2 h after the last albuterol dose. */
 export const canGoHome = (pef: number, spo2Air: number, hoursSinceSaba: number) => pef > 70 && spo2Air >= 92 && hoursSinceSaba >= 1;
 
 /* ───────────── the asthma gas: hyperventilation, then the climb */
@@ -245,7 +245,7 @@ export const TESTS: SelfTest[] = [
   ['obstr magnesium cap', mgDose(55, false), 2000, 0],
   ['obstr prednisolone cap, child 30 kg at 2 mg/kg', predDose(30, false, 2), 40, 0],
   ['obstr dexamethasone 0.6 x 18 kg', dexDose(18), 10.8, 0.001],
-  ['obstr salbutamol neb floor', salbNeb(12), 2.5, 0],
+  ['obstr albuterol neb floor', salbNeb(12), 2.5, 0],
   // RR 10, Ti 1 s: 6 - 1 = 5 s
   ['obstr expiratory time', expTime(10, 1), 5, 1e-9],
   // 500 mL at 60 L/min = 0.5 s

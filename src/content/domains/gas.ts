@@ -280,7 +280,7 @@ const tAbg: Topic = {
     'Using a venous PCO2 as a PaCO2. It screens, it does not measure, and the prediction interval is over 13 mmHg wide.',
     'Giving bicarbonate for a respiratory acidosis: CO2 crosses into cells and the intracellular pH falls further. Ventilate instead.',
     'Dropping a chronic retainer PaCO2 to 40 mmHg overnight and then being surprised by a pH of 7.58 and a seizure.',
-    'Treating a lactate of 3 mmol/L after salbutamol as sepsis without looking for the drug cause, and ignoring a lactate of 3 mmol/L in a patient who looks well but has a surgical abdomen.',
+    'Treating a lactate of 3 mmol/L after albuterol as sepsis without looking for the drug cause, and ignoring a lactate of 3 mmol/L in a patient who looks well but has a surgical abdomen.',
   ],
 };
 
@@ -996,12 +996,12 @@ const qOx: Question[] = [
     choices: [
       'Bilevel NIV at 14/5 cmH2O',
       'High flow at 60 L/min',
-      'Continue 2 L/min and add nebulized salbutamol',
+      'Continue 2 L/min and add nebulized albuterol',
       'High flow at 18 L/min, that is 2 L/kg/min',
       'Intubate and ventilate',
     ],
     answer: 3,
-    why: 'PARIS used 2 L/kg/min in infants under 12 months and cut escalation of care from 23% to 12%, without changing ICU admission or intubation, so high flow is the rescue step after low-flow oxygen fails. Adult flows are far above the minute ventilation of an infant, salbutamol has no established role in bronchiolitis, and an alert infant with moderate retractions does not need intubation.',
+    why: 'PARIS used 2 L/kg/min in infants under 12 months and cut escalation of care from 23% to 12%, without changing ICU admission or intubation, so high flow is the rescue step after low-flow oxygen fails. Adult flows are far above the minute ventilation of an infant, albuterol has no established role in bronchiolitis, and an alert infant with moderate retractions does not need intubation.',
     src: ['gx-paris2018', 'gx-firstabc2022'],
   },
 ];
