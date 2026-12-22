@@ -91,7 +91,7 @@ export function po2OfContent(content: number, hb: number, p = P50S) {
 export interface VqUnit { v: number; q: number }
 export interface VqIn { units: VqUnit[]; fio2: number; hb: number; co: number; va: number; vo2: number; vco2: number; patm?: number }
 export interface VqUnitOut { vq: number; po2: number; pco2: number; sat: number; fq: number; fv: number }
-export interface VqOut { units: VqUnitOut[]; pao2: number; paco2: number; sao2: number; cao2: number; cvo2: number; svo2: number; admix: number; deadFrac: number; failed: boolean }
+export interface VqOut { units: VqUnitOut[]; pao2: number; paco2: number; sao2: number; cao2: number; cvo2: number; svo2: number; admix: number; deadFrac: number; failed: boolean; cvco2: number; pvo2: number; pvco2: number }
 const K = 8.63;
 /** Teaching CO2 curve: linear in PCO2 with a Haldane term (48 mL/dL at 40 mmHg, 97.5% saturation). */
 const cco2 = (p: number, sat: number) => 48 + 0.5 * (p - 40) + 5.5 * (0.975 - sat);
@@ -152,8 +152,19 @@ export function vqLab(i: VqIn): VqOut {
   const deadFrac = paco2 > 0 ? clamp((paco2 - mixedA) / paco2, 0, 1) : 0;
   return {
     units: outs.map((u, k) => ({ vq: vqs[k], po2: u.po2, pco2: u.pco2, sat: u.sat, fq: fq[k], fv: fv[k] })),
-    pao2, paco2, sao2, cao2: ca, cvo2: cv, svo2, admix, deadFrac, failed,
+    pao2, paco2, sao2, cao2: ca, cvo2: cv, svo2, admix, deadFrac, failed, cvco2: cvc, pvo2, pvco2,
   };
+}
+/** The V/Q line: alveolar PO2 and PCO2 for V/Q from 0 (mixed venous) to infinity (inspired gas), at fixed mixed venous blood. */
+export function vqLine(o: VqOut, fio2: number, hb: number, patm = 760): [number, number][] {
+  const PI = pio2(fio2, patm);
+  const pts: [number, number][] = [[o.pvo2, o.pvco2]];
+  for (let k = 0; k <= 40; k++) {
+    const u = solveUnit(10 ** (-1.6 + (k / 40) * 3.6), PI, o.cvo2, o.cvco2, hb, o.pvo2, o.pvco2, o.svo2);
+    pts.push([u.po2, u.pco2]);
+  }
+  pts.push([PI, 0]);
+  return pts;
 }
 /** Alveolar ventilation that restores PaCO2 40, limited to 2-20 L/min. */
 export function vaForNormalCO2(i: VqIn) {
@@ -201,7 +212,7 @@ export function readAbg(i: AbgIn): AbgOut {
   const up = i.agUpper ?? 12;
   const hco3Calc = hco3Of(i.pH, i.pco2);
   const diff = i.hco3 - hco3Calc;
-  const consistent = Math.abs(diff) <= 2 ? 'yes' : Math.abs(diff) <= 4 ? 'near' : 'no';
+  const consistent = Math.abs(diff) <= 2 ? 'yes' : Math.abs(diff) <= 3 ? 'near' : 'no';
   const P = i.pco2, H = i.hco3;
   const state = i.pH < 7.35 ? 'acidemia' : i.pH > 7.45 ? 'alkalemia' : 'normal';
   const hiP = P > 45, loP = P < 35, hiH = H > 26, loH = H < 22;
@@ -381,7 +392,7 @@ export function deliver(i: DevIn) {
     return tot > 0 ? sum / tot : f;
   };
   if (i.device === 'nasal') fio2 = mix(i.flow, 1);
-  else if (i.device === 'simple') { const share = clamp((i.flow / 3 + i.rr * 0.05) / Math.max(1, ve), 0, 0.6); fio2 = 0.21 + 0.79 * share; }
+  else if (i.device === 'simple') { const share = clamp((i.flow / 3 + i.rr * 0.05) / Math.max(1, ve), 0, 0.43); fio2 = 0.21 + 0.79 * share; }
   else if (i.device === 'nrb') { const share = 0.87 * clamp(i.flow / Math.max(1, ve), 0, 1); fio2 = 0.21 + 0.79 * share; supply = share * peak; }
   else if (i.device === 'venturi') { supply = venturiTotal(i.flow, i.setF); deviceF = i.setF; fio2 = mix(supply, i.setF); }
   else { deviceF = i.setF; fio2 = mix(i.flow, i.setF); }
@@ -442,7 +453,9 @@ export function niv(i: NivIn) {
   const now = vaAt(ps);
   const vaEff = base.va * (now.va / base.va) ** 0.7;
   const vco2 = 3.1 * i.kg;
-  const paco2 = clamp((0.863 * vco2) / vaEff, 22, 130);
+  /** Once PaCO2 passes below 38 the patient breathes less, so the fall is damped. */
+  const raw = clamp((0.863 * vco2) / vaEff, 15, 130);
+  const paco2 = raw < 38 ? 38 - 0.4 * (38 - raw) : raw;
   const pH = clamp(phOf(paco2, L.hco3), 6.9, 7.7);
   const shunt = clamp(L.shunt - L.epapGain * Math.max(0, i.epap - 4), 0.03, 0.6);
   const pao2 = isoShuntAt(shunt, i.fio2, paco2);
@@ -499,4 +512,13 @@ export const TESTS: SelfTest[] = [
   ['Iso-shunt 0% on 100% oxygen', isoShunt(0, 1, 15), 663, 5],
   ['Reader agrees with 400 generated gases', agree, 400, 0],
   ['Osmolality 140, BUN 14, glucose 90', osmCalc(140, 14, 90, 0), 290, 0.001],
+  // The V/Q line must run from the mixed venous point to inspired gas
+  ['V/Q line starts at mixed venous PO2', vqLine(healthy, 0.21, 15)[0][0], healthy.pvo2, 0.001],
+  ['V/Q line ends at inspired PO2 on air', vqLine(healthy, 0.21, 15).slice(-1)[0][0], 149.7, 0.1],
+  // Bilevel: support must raise tidal volume and clear CO2 (COPD lung, 10/5 vs 20/5)
+  ['Bilevel: more support lowers PaCO2', niv({ lung: 'copd', ipap: 20, epap: 5, rr: 24, leak: 10, fio2: 0.35, kg: 70 }).paco2 < niv({ lung: 'copd', ipap: 10, epap: 5, rr: 24, leak: 10, fio2: 0.35, kg: 70 }).paco2 - 10 ? 1 : 0, 1, 0],
+  ['Bilevel: 60% leak cuts tidal volume', niv({ lung: 'copd', ipap: 20, epap: 5, rr: 24, leak: 60, fio2: 0.35, kg: 70 }).vt < niv({ lung: 'copd', ipap: 20, epap: 5, rr: 24, leak: 0, fio2: 0.35, kg: 70 }).vt - 80 ? 1 : 0, 1, 0],
+  // Reservoir mask at 15 L/min in a calm adult: 60-90% published range
+  ['Reservoir mask 15 L/min FiO2', deliver({ device: 'nrb', flow: 15, setF: 1, rr: 14, vt: 500 }).fio2, 0.9, 0.01],
+  ['Nasal 2 L/min in a calm adult sits in the 24-28% band', deliver({ device: 'nasal', flow: 2, setF: 1, rr: 14, vt: 500 }).fio2, 0.28, 0.025],
 ];

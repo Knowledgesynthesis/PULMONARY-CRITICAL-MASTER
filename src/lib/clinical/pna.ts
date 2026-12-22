@@ -15,7 +15,8 @@ export interface CapPatient {
 }
 export interface ScoreItem { label: string; pts: number; on: boolean }
 
-export const CURB_MORT = [0.7, 3.2, 3, 17, 41.5, 57];
+/* Lim 2003, derivation cohort (718 patients). The abstract prints other figures (3.2% and a misprinted 3% for scores 1 and 2). */
+export const CURB_MORT = [0.7, 2.1, 9.2, 14.5, 40, 57];
 export function curb65(p: Pick<CapPatient, 'confusion' | 'bun' | 'rr' | 'sbp' | 'dbp' | 'age'>) {
   const items: ScoreItem[] = [
     { label: 'Confusion (new)', pts: 1, on: p.confusion },
@@ -488,6 +489,115 @@ export const RECOVERY = [
   { id: 'imv', label: 'Ventilator', usual: 41.4, dex: 29.3 },
 ] as const;
 
+/* ═════════════ Site of care: reads the three CAP tools together */
+export function capSite(p: CapPatient) {
+  const c = curb65(p); const f = psi(p); const s = severe2007(p);
+  const hypox = p.pao2 < 60;
+  const why: string[] = [];
+  let site: 'icu' | 'step' | 'ward' | 'home';
+  if (s.nMaj > 0) { site = 'icu'; why.push('A major criterion (vasopressors or ventilator) means ICU now.'); }
+  else if (s.severe) { site = 'step'; why.push(`${s.nMin} minor criteria: severe CAP. Use a high-acuity bed.`); }
+  else if (f.cls >= 4) { site = 'ward'; why.push(`PSI class ${['I', 'II', 'III', 'IV', 'V'][f.cls - 1]} carries ${f.mort} mortality: admit.`); }
+  else if (hypox) { site = 'ward'; why.push('Low score, but the PaO₂ is under 60 mmHg: hypoxemia alone is a reason to admit.'); }
+  else if (c.total >= 2) { site = 'ward'; why.push(`PSI is low but CURB-65 is ${c.total}: a short admission or a hospital-supervised home plan. PSI is the preferred tool when they disagree.`); }
+  else { site = 'home'; why.push('Low mortality on both scores and no hypoxemia: home, if the patient can swallow tablets and has support.'); }
+  if (s.severe && c.total <= 2) why.push(`CURB-65 is only ${c.total}. It predicts death, not the need for an ICU.`);
+  if (hypox && c.total <= 1) why.push('CURB-65 has no oxygen item, so it misses this patient.');
+  return { site, why };
+}
+
+/* ═════════════ Respiratory virus plan */
+export type Virus = 'unknown' | 'flu' | 'covid' | 'rsv' | 'h5';
+export interface VirusIn { virus: Virus; ageY: number; weight: number; day: number; site: 'home' | 'ward' | 'icu'; risk: boolean; preg: boolean; airway: boolean; immuno: boolean; crcl: number; ddi: boolean }
+export interface VirusRx { drug: string; dose: string; say: Say; why: string }
+export function virusPlan(i: VirusIn): { tests: string[]; rx: VirusRx[]; higher: boolean; why: string } {
+  const tests: string[] = []; const rx: VirusRx[] = [];
+  const kid = i.ageY < 18;
+  const higher = i.risk || i.preg || i.airway || i.immuno || i.ageY < 5 || i.ageY >= 65;
+  const why = i.immuno ? 'weak immunity' : i.preg ? 'pregnancy' : i.airway ? 'asthma or COPD' : i.ageY < 5 ? 'age under 5' : i.ageY >= 65 ? 'age 65 or over' : i.risk ? 'chronic disease' : 'none';
+  const inpt = i.site !== 'home';
+  const os = oseltamivir({ ageMo: Math.round(i.ageY * 12), weight: i.weight, crcl: i.crcl });
+  if (i.virus === 'unknown') {
+    tests.push(inpt ? 'Molecular test for influenza, SARS-CoV-2 and RSV on admission.' : 'Molecular test for influenza and SARS-CoV-2 (add RSV in infants and older adults).');
+    if (i.immuno && inpt) tests.push('Immunocompromised inpatient: send a multiplex respiratory panel.');
+    if (i.site === 'icu') tests.push('Ventilated: send a tracheal aspirate even if the nasal swab is negative.');
+  } else if (i.virus === 'h5') tests.push('Isolate, call the health department, and send the samples it asks for (H5 needs a public health test).');
+  else tests.push(i.site === 'icu' ? 'Confirmed. Send blood and lower respiratory cultures: look for bacterial coinfection.' : 'Confirmed. Repeat testing does not guide recovery.');
+  if (i.virus === 'flu' || i.virus === 'unknown') {
+    const doubt = i.site === 'icu' && i.ageY >= 12;
+    const say: Say = doubt ? 'consider' : inpt || higher ? 'use' : i.day <= 2 ? 'consider' : 'no';
+    rx.push({ drug: 'Oseltamivir', dose: say === 'no' ? '' : os.text, say, why: doubt ? 'REMAP-CAP (December 2026) found no benefit and probable harm in critically ill patients aged 12 and over. CDC is reviewing this group: decide with the ICU and infectious disease teams.' : inpt ? 'Hospitalized: start now, whatever the day of illness, before the result.' : higher ? `Higher risk (${why}): start now. ${i.day > 2 ? 'Past 48 h the benefit is smaller but still possible.' : 'Inside the 48 h window.'}` : i.day <= 2 ? 'Healthy outpatient inside 48 h: optional, shortens illness. WHO advises against it here.' : 'Healthy outpatient past 48 h: supportive care.' });
+    if (!inpt) {
+      const bx = baloxavir(i.ageY, i.weight);
+      const no = i.ageY < 5 ? 'Not under 5 years.' : i.preg ? 'Not in pregnancy.' : i.immuno ? 'Not as the only drug in severe immunosuppression.' : i.day > 2 ? 'Studied within 48 h of onset.' : '';
+      rx.push({ drug: 'Baloxavir', dose: no ? '' : bx.text, say: no ? 'no' : higher ? 'use' : 'consider', why: no || (higher ? 'Single-dose alternative to oseltamivir, and WHO’s choice at high risk. No milk, antacids or iron with it.' : 'Single dose, optional.') });
+      rx.push({ drug: 'Zanamivir (inhaled)', dose: !i.airway && i.ageY >= 7 ? '10 mg twice daily for 5 days' : '', say: i.airway ? 'avoid' : i.ageY < 7 ? 'no' : higher || i.day <= 2 ? 'consider' : 'no', why: i.airway ? 'Bronchospasm risk in asthma and COPD.' : i.ageY < 7 ? 'From 7 years only.' : 'Alternative when tablets cannot be used.' });
+    } else rx.push({ drug: 'Peramivir IV', dose: i.ageY >= 0.5 ? `${Math.min(600, Math.round(i.weight * 12))} mg once (12 mg/kg, max 600 mg; adjust for kidneys)` : '', say: i.ageY >= 0.5 ? 'consider' : 'no', why: i.ageY >= 0.5 ? 'Only if the gut cannot absorb oseltamivir.' : 'From 6 months only.' });
+    rx.push({ drug: 'Corticosteroids', dose: '', say: 'avoid', why: 'Not for influenza itself. Give them only for another reason, such as asthma.' });
+    if (inpt) rx.push({ drug: 'Antibiotics', dose: '', say: 'consider', why: 'If severe from the start, or worse after getting better: cover pneumococcus and S. aureus, MRSA included.' });
+  }
+  if (i.virus === 'covid') {
+    const nOk = i.ageY >= 12 && i.weight >= 40; const w5 = i.day <= 5; const w7 = i.day <= 7;
+    const high = i.immuno || i.ageY >= 75; const any = i.risk || i.preg || i.airway || i.immuno || i.ageY >= 65;
+    const neo = i.ageY * 12 < 1; const a = neo ? 2.5 : 5; const b = neo ? 1.25 : 2.5;
+    const kg = (first: string) => `${round(i.weight * a, 0)} mg, then ${round(i.weight * b, 0)} mg ${first} (${a} then ${b} mg/kg)`;
+    if (inpt) {
+      rx.push({ drug: 'Dexamethasone', dose: kid ? '0.15 mg/kg daily (max 6 mg)' : '6 mg daily, up to 10 days', say: i.site === 'icu' ? 'use' : 'consider', why: 'Give it if the patient needs oxygen. Without an oxygen need it does not help. The COVID-19 ladder has the full plan.' });
+      rx.push({ drug: 'Remdesivir IV', dose: i.weight >= 40 ? '200 mg, then 100 mg daily, 5 days' : kg('daily, 5 days'), say: 'consider', why: i.site === 'icu' ? 'On oxygen or high flow. IDSA suggests not starting it once ventilated.' : 'For patients who need oxygen. No kidney adjustment.' });
+    } else {
+      const blocked = !nOk || i.ddi || !w5;
+      rx.push({ drug: 'Nirmatrelvir-ritonavir', dose: blocked || !any ? '' : paxlovid(i.crcl), say: i.ddi && nOk ? 'avoid' : blocked || !any ? 'no' : high ? 'use' : 'consider', why: !nOk ? 'From 12 years and 40 kg.' : i.ddi ? 'A drug on the list clashes with ritonavir (tacrolimus, simvastatin, many others).' : !w5 ? 'Outside the 5-day window.' : !any ? 'No risk factor: IDSA suggests no antiviral.' : high ? 'High-risk tier: recommended.' : 'Increased-risk tier: suggested.' });
+      rx.push({ drug: 'Remdesivir IV', dose: any && w7 ? (i.weight >= 40 ? '200 mg, then 100 mg on days 2 and 3' : kg('on days 2 and 3')) : '', say: !any || !w7 ? 'no' : high || i.ddi ? 'use' : 'consider', why: !w7 ? 'Outside the 7-day window.' : !any ? 'No risk factor: IDSA suggests no antiviral.' : i.ddi ? 'The way round a ritonavir interaction.' : 'Three daily infusions. No kidney adjustment.' });
+      rx.push({ drug: 'Molnupiravir', dose: !kid && !i.preg && high && w5 ? '800 mg twice daily, 5 days' : '', say: kid || i.preg ? 'avoid' : high && w5 ? 'consider' : 'no', why: kid ? 'Adults only.' : i.preg ? 'Not in pregnancy.' : 'Last choice, when the other two cannot be used.' });
+      rx.push({ drug: 'Dexamethasone', dose: '', say: 'avoid', why: 'No oxygen need, no benefit.' });
+    }
+  }
+  if (i.virus === 'rsv') {
+    rx.push({ drug: 'Supportive care', dose: 'Oxygen, fluids, nasal suction in infants', say: 'use', why: 'No antiviral is in routine use for RSV. Protection comes from vaccines and infant antibodies: see the season map.' });
+    rx.push({ drug: 'Antibiotics', dose: '', say: 'avoid', why: 'Only for a proven or strongly suspected bacterial infection.' });
+  }
+  if (i.virus === 'h5') {
+    rx.push({ drug: 'Oseltamivir', dose: os.text, say: 'use', why: 'Start at once, whatever the day of illness. Do not wait for confirmation.' });
+    rx.push({ drug: 'Add baloxavir', dose: i.ageY >= 5 ? baloxavir(i.ageY, i.weight).text : '', say: (inpt || i.immuno) && i.ageY >= 5 && !i.preg ? 'consider' : 'no', why: inpt || i.immuno ? 'Combination may be considered in hospitalized or immunocompromised patients.' : 'Combination is for hospitalized or immunocompromised patients.' });
+  }
+  return { tests, rx, higher, why };
+}
+
+/* ═════════════ Season map: relative activity by month (January first). Shape is schematic; start, peak and end follow CDC data. */
+export const SEASON = {
+  flu: [0.9, 1, 0.6, 0.25, 0.08, 0.03, 0.03, 0.03, 0.05, 0.12, 0.35, 0.8],
+  rsv: [0.85, 0.55, 0.3, 0.12, 0.03, 0.02, 0.02, 0.02, 0.05, 0.2, 0.6, 1],
+  hmpv: [0.3, 0.65, 1, 0.75, 0.35, 0.1, 0.04, 0.03, 0.03, 0.05, 0.08, 0.12],
+  covid: [1, 0.7, 0.35, 0.18, 0.18, 0.35, 0.75, 0.9, 0.7, 0.35, 0.4, 0.8],
+} as const;
+export type Who = 'infant' | 'toddler' | 'child' | 'preg' | 'adult' | 'risk50' | 'a65' | 'a75';
+export interface Shot { name: string; say: 'now' | 'later' | 'any' | 'no'; text: string }
+/** month 1 to 12; ga = weeks of pregnancy. */
+export function shots(month: number, who: Who, ga: number): Shot[] {
+  const out: Shot[] = [];
+  const fluNow = month >= 9 || month <= 3;
+  const rsvInf = month >= 10 || month <= 3;
+  if (who === 'infant') {
+    out.push({ name: 'RSV antibody', say: rsvInf ? 'now' : 'later', text: rsvInf ? 'One dose if the mother had no RSV vaccine at least 14 days before birth: nirsevimab 50 mg (<5 kg) or 100 mg (≥5 kg), or clesrovimab 105 mg.' : 'Give from October, just before or in the first season (or within a week of birth from October to March).' });
+    out.push({ name: 'Influenza', say: fluNow ? 'now' : 'later', text: 'Only from 6 months: 2 doses, 4 weeks apart, in the first season. Before that, vaccinate the household.' });
+    out.push({ name: 'COVID-19', say: 'any', text: 'From 6 months with moderate or severe immunocompromise; otherwise a shared decision.' });
+    return out;
+  }
+  if (who === 'toddler') out.push({ name: 'RSV antibody', say: rsvInf ? 'now' : 'later', text: `Second season, high risk only: nirsevimab 200 mg${rsvInf ? '.' : ', from October.'}` });
+  if (who === 'preg') {
+    const inSeason = month >= 9 || month === 1; const inGa = ga >= 32 && ga < 37;
+    out.push({ name: 'RSV (Abrysvo)', say: inSeason && inGa ? 'now' : inSeason && ga < 32 ? 'later' : 'no', text: !inSeason ? 'Given September to January only. The baby can have an antibody instead.' : inGa ? 'One dose at 32 weeks 0 days to 36 weeks 6 days.' : ga < 32 ? 'Wait for week 32.' : 'Past 36 weeks 6 days: plan an antibody for the baby.' });
+  }
+  if (who === 'risk50') out.push({ name: 'RSV', say: 'any', text: 'Age 50 to 74 with increased risk: one lifetime dose.' });
+  if (who === 'a75') out.push({ name: 'RSV', say: 'any', text: 'Everyone 75 and over: one lifetime dose.' });
+  if (who === 'a65') out.push({ name: 'RSV', say: 'no', text: 'Age 65 to 74 without a risk condition: not yet. With one: one dose.' });
+  const early = month === 7 || month === 8;
+  out.push({ name: 'Influenza', say: month === 9 || month === 10 ? 'now' : fluNow ? 'now' : early && (who === 'child' || who === 'toddler') ? 'now' : 'later', text: `${month === 9 || month === 10 ? 'Best months.' : fluNow ? 'Still worth giving while influenza circulates.' : early && (who === 'child' || who === 'toddler') ? 'July or August only for a child under 9 who needs 2 doses.' : 'Plan for September or October.'}${who === 'a65' || who === 'a75' ? ' High-dose, recombinant or adjuvanted.' : who === 'preg' ? ' Any trimester; inactivated or recombinant, never live.' : ''}` });
+  out.push({ name: 'COVID-19 (2026-27)', say: 'any', text: who === 'preg' ? 'ACOG recommends it in any trimester; the CDC page does not address pregnancy.' : who === 'child' || who === 'toddler' ? 'Moderate or severe immunocompromise: yes. Other children: shared decision.' : 'CDC: all adults.' });
+  if (who === 'risk50' || who === 'a65' || who === 'a75') out.push({ name: 'Pneumococcal', say: 'any', text: 'If never given: one PCV20 or PCV21, or PCV15 and then PPSV23 at least 1 year later. From age 50.' });
+  return out;
+}
+
 /* ═════════════ Hand-worked checks */
 const base: CapPatient = { age: 72, female: false, nursingHome: false, cancer: false, liver: false, hf: true, stroke: false, renal: false, confusion: true, rr: 32, sbp: 104, dbp: 58, temp: 38.9, hr: 118, ph: 7.38, bun: 34, na: 134, glucose: 160, hct: 38, pao2: 56, fio2: 0.21, effusion: false, multilobar: false, wbc: 15, plt: 210, fluids: false, vaso: false, vent: false };
 const day = (o: Partial<DayObs>): DayObs => ({ temp: 37.2, hr: 84, rr: 18, sbp: 122, spo2: 95, mental: true, oral: true, ...o });
@@ -495,7 +605,7 @@ const T: Record<PnaType, number> = { CAP: 1, HAP: 2, vHAP: 3, VAP: 4 };
 
 export const TESTS: SelfTest[] = [
   ['CURB-65: confused, BUN 34, RR 32, DBP 58, age 72', curb65(base).total, 5, 0],
-  ['CURB-65 of 2 carries 3% 30-day mortality (Lim)', CURB_MORT[2], 3, 0],
+  ['CURB-65 of 2 carries 9.2% 30-day mortality (Lim, derivation cohort)', CURB_MORT[2], 9.2, 0],
   ['PSI: 72 + HF 10 + confusion 20 + RR 20 + BUN 20 + PaO2 10', psi(base).total, 152, 0],
   ['PSI class V', psi(base).cls, 5, 0],
   ['PSI class I: 40 y, well', psi({ ...base, age: 40, hf: false, confusion: false, rr: 22, bun: 12, pao2: 75 }).cls, 1, 0],
@@ -516,4 +626,8 @@ export const TESTS: SelfTest[] = [
   ['Oseltamivir 20 kg child', oseltamivir({ ageMo: 60, weight: 20, crcl: 100 }).mg, 45, 0],
   ['Oseltamivir 8 kg infant, 3 mg/kg', oseltamivir({ ageMo: 7, weight: 8, crcl: 100 }).mg, 24, 0],
   ['Prednisone total over 21 days', Array.from({ length: 21 }, (_, k) => pjpPred(k + 1)).reduce((a, b) => a + b, 0), 820, 0],
+  ['Site of care: young, hypoxemic, CURB-65 0 still goes to the ward (1 = ward)', capSite({ ...base, age: 30, hf: false, confusion: false, rr: 26, dbp: 72, bun: 12, pao2: 52, fio2: 0.21 }).site === 'ward' ? 1 : 0, 1, 0],
+  ['Virus plan: outpatient on tacrolimus, day 3: remdesivir is used (1 = use)', virusPlan({ virus: 'covid', ageY: 52, weight: 70, day: 3, site: 'home', risk: true, preg: false, airway: false, immuno: true, crcl: 70, ddi: true }).rx[1].say === 'use' ? 1 : 0, 1, 0],
+  ['Pregnant, 34 weeks, November: RSV vaccine now (1 = now)', shots(11, 'preg', 34)[0].say === 'now' ? 1 : 0, 1, 0],
+  ['Pregnant, 34 weeks, March: no RSV vaccine (1 = no)', shots(3, 'preg', 34)[0].say === 'no' ? 1 : 0, 1, 0],
 ];

@@ -223,8 +223,9 @@ export function detect(kind: Asyn, tr: Trace, s: VentSet, l: Lung): AsynEvent[] 
   if (kind === 'double') tr.breaths.forEach((b, i) => { const p = tr.breaths[i - 1]; if (p && p.expT > 0 && p.expT < 0.5) ev.push({ t: p.t, end: b.t + 0.9 }); });
   if (kind === 'reverse') tr.efforts.forEach((e) => { if (e.entrained && l.effort > 1) ev.push({ t: e.t, end: e.t + e.ti + 0.5 }); });
   if (kind === 'starvation' && s.mode === 'VC') tr.breaths.forEach((b) => {
-    const mid = at(b.t + 0.3);
-    if (b.t + 0.5 < span && (tr.mus[mid] ?? 0) > 5) ev.push({ t: b.t, end: b.t + Math.max(0.6, tr.ti) });
+    // airway pressure dragged to within 2 cm H2O of PEEP in mid-inspiration: the patient wants more flow than is set
+    const mid = at(b.t + Math.min(0.35, tr.ti * 0.6));
+    if (b.t + 0.5 < span && (tr.mus[mid] ?? 0) > 3 && (tr.paw[mid] ?? 99) < s.peep + 2) ev.push({ t: b.t, end: b.t + Math.max(0.6, tr.ti) });
   });
   if (kind === 'premature' || kind === 'delayed') tr.breaths.forEach((b) => {
     if (b.t + tr.ti > span) return;
@@ -247,6 +248,41 @@ export function asyncIndex(events: number, tr: Trace) {
   const total = tr.breaths.length + missed;
   return total > 0 ? clamp((100 * events) / total, 0, 100) : 0;
 }
+
+/* ───────────── asynchrony scenarios: a patient, a wrong setting, and the knobs that fix it */
+export type AsynKind = Exclude<Asyn, 'none'>;
+export type Knob = 'pinsp' | 'cyc' | 'trig' | 'flow' | 'vt' | 'effort';
+export interface AsynCase { kind: AsynKind; pbw: number; set: VentSet; lung: Lung; knobs: Knob[] }
+const PS0: VentSet = { mode: 'PS', vt: 400, flow: 60, ramp: false, pause: 0, pinsp: 10, ti: 1, rr: 14, peep: 5, rise: 0.12, cycleOff: 0.25, trig: 1.5 };
+const VC0: VentSet = { ...PS0, mode: 'VC' };
+export const ASYN_CASES: AsynCase[] = [
+  { kind: 'ineffective', pbw: 55, set: { ...PS0, pinsp: 18, peep: 3 }, lung: { c: 65, r: 15, rex: 32, effort: 6, effRate: 24, effTi: 0.8 }, knobs: ['pinsp', 'cyc', 'trig'] },
+  { kind: 'starvation', pbw: 65, set: { ...VC0, vt: 450, flow: 30, rr: 14 }, lung: { c: 50, r: 10, rex: 14, effort: 10, effRate: 22, effTi: 0.7 }, knobs: ['flow', 'effort', 'trig'] },
+  { kind: 'double', pbw: 55, set: { ...VC0, vt: 330, flow: 60, rr: 16 }, lung: { c: 30, r: 12, rex: 12, effort: 13, effRate: 20, effTi: 1.1 }, knobs: ['vt', 'flow', 'effort'] },
+  { kind: 'auto', pbw: 65, set: { ...PS0, trig: 0.5 }, lung: { c: 50, r: 12, rex: 14, effort: 6, effRate: 12, effTi: 0.9, osc: 0.9 }, knobs: ['trig', 'pinsp', 'cyc'] },
+  { kind: 'delayed', pbw: 65, set: { ...PS0, pinsp: 12, cycleOff: 0.25 }, lung: { c: 90, r: 20, rex: 24, effort: 6, effRate: 13, effTi: 0.8 }, knobs: ['cyc', 'pinsp', 'trig'] },
+  { kind: 'premature', pbw: 55, set: { ...PS0, pinsp: 9, cycleOff: 0.6 }, lung: { c: 27, r: 10, rex: 10, effort: 8, effRate: 20, effTi: 1.1 }, knobs: ['cyc', 'trig', 'pinsp'] },
+  { kind: 'reverse', pbw: 60, set: { ...VC0, vt: 380, flow: 60, rr: 20 }, lung: { c: 35, r: 12, rex: 12, effort: 7, effRate: 20, effTi: 0.8, entrain: 0.35 }, knobs: [] },
+];
+export type Sedation = 'deep' | 'light' | 'paralyzed';
+/** Applies the reverse-triggering answer: lighter sedation returns the trigger to the patient; paralysis removes the effort. */
+export function sedate(c: AsynCase, sed: Sedation): AsynCase {
+  if (c.kind !== 'reverse' || sed === 'deep') return c;
+  return sed === 'paralyzed'
+    ? { ...c, lung: { ...c.lung, effort: 0, effRate: 0, entrain: undefined } }
+    : { ...c, set: { ...PS0, pinsp: 9 }, lung: { ...c.lung, effort: 7, effRate: 22, entrain: undefined } };
+}
+export function runAsyn(c: AsynCase) {
+  const tr = simulate(c.set, c.lung, 12);
+  const events = detect(c.kind, tr, c.set, c.lung);
+  const others = ASYN_CASES.map((x) => x.kind).filter((k) => k !== c.kind && detect(k, tr, c.set, c.lung).length >= 2);
+  return { tr, events, others, index: asyncIndex(events.length, tr), vtKg: tr.vte / c.pbw };
+}
+
+/** Venous return (% of baseline) when auto-PEEP lifts right atrial pressure: half of alveolar pressure reaches the pleura, gradient 8 mmHg (teaching model). */
+export const venousReturn = (autoPeep: number) => clamp(100 * (1 - (Math.max(0, autoPeep) * 0.735 * 0.5) / 8), 5, 100);
+/** Volume (mL) still trapped after t seconds off the ventilator. */
+export const emptying = (v0: number, t: number, tauS: number) => Math.max(0, v0) * Math.exp(-Math.max(0, t) / Math.max(0.05, tauS));
 
 /* ───────────── breath stacking, breath by breath */
 export interface Stack { n: number; vee: number; vei: number; auto: number; pplat: number }
@@ -363,4 +399,8 @@ export const TESTS: SelfTest[] = [
   ['vent saturation at PO2 27', satOf(27) * 100, 50, 1.5],
   ['vent sim VC peak = PEEP + VT/C + RQ', simulate({ mode: 'VC', vt: 480, flow: 60, ramp: false, pause: 0, pinsp: 15, ti: 1, rr: 12, peep: 5, rise: 0.1, cycleOff: 0.25, trig: 2 }, { c: 60, r: 10, rex: 10, effort: 0, effRate: 0, effTi: 1 }).ppeak, 23, 0.35],
   ['vent sim auto-PEEP matches formula', simulate({ mode: 'VC', vt: 500, flow: 60, ramp: false, pause: 0, pinsp: 15, ti: 1, rr: 20, peep: 5, rise: 0.1, cycleOff: 0.25, trig: 2 }, { c: 60, r: 20, rex: 35, effort: 0, effRate: 0, effTi: 1 }).autoPeep, trapped(500, 2.5, 2.1) / 60, 0.5],
+  ['vent asynchrony cases all start wrong', ASYN_CASES.filter((c) => runAsyn(c).events.length >= 2).length, 7, 0],
+  ['vent flow 60 ends starvation', runAsyn({ ...ASYN_CASES[1], set: { ...ASYN_CASES[1].set, flow: 60 } }).events.length, 0, 0],
+  ['vent PS 10 ends ineffective efforts', runAsyn({ ...ASYN_CASES[0], set: { ...ASYN_CASES[0].set, pinsp: 10 } }).events.length, 0, 0],
+  ['vent venous return at auto-PEEP 10', venousReturn(10), 54.06, 0.01], // 1 - 3.675/8
 ];

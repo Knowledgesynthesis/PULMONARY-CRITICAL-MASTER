@@ -68,6 +68,7 @@ const sources: Source[] = [
   { id: 'vt-redecap2020', label: 'Hernandez Martinez G et al. High-flow oxygen with capping or suctioning for tracheostomy decannulation (REDECAP). N Engl J Med 2020;383:1009-17', year: 2020, url: 'https://doi.org/10.1056/NEJMoa2010834', note: 'abstract only' },
   { id: 'vt-skr2026', label: 'Medrinal C et al. Expert consensus-based clinical practice guidelines for care and weaning procedures in tracheostomized ICU patients (SKR/SRLF). Ann Intensive Care 2026;16:100045', year: 2026, url: 'https://doi.org/10.1016/j.aicoj.2026.100045', note: 'read via the university repository copy' },
   { id: 'vt-saudi2026', label: 'Arabi YM et al. Saudi guideline for mechanical ventilation in adults: executive summary. Saudi J Med Med Sci 2026;14 Suppl 1', year: 2026, url: 'https://doi.org/10.4103/sjmms.sjmms_329_25', note: 'abstract only' },
+  { id: 'vt-bundle2019', label: 'Pun BT et al. Caring for critically ill patients with the ABCDEF bundle: results of the ICU Liberation Collaborative in over 15,000 adults. Crit Care Med 2019;47:3-14', year: 2019, url: 'https://doi.org/10.1097/CCM.0000000000003482', note: 'abstract only' },
   /* children */
   { id: 'vt-peds2023', label: 'Abu-Sultaneh S et al. Executive summary: international clinical practice guidelines for pediatric ventilator liberation. Am J Respir Crit Care Med 2023;207:17-28', year: 2023, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9952867/' },
   { id: 'vt-ert2017', label: 'Faustino EVS et al. Accuracy of an extubation readiness test in predicting successful extubation in children with acute respiratory failure (RESTORE). Crit Care Med 2017;45:94-102', year: 2017, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5541896/' },
@@ -197,13 +198,291 @@ const cBasics: CaseFile[] = [
   },
 ];
 
+/* ═════════════════════════ topic 2: alarms, auto-PEEP, asynchrony */
+const tTrouble: Topic = {
+  id: 'vent-trouble', name: 'Alarms, auto-PEEP and asynchrony', short: 'Vent trouble', pillar: 'ventilator', hue: 240, icon: 'Zap',
+  oneLiner: 'Alarms are questions: is it the airway, the lung, trapped gas, or a patient fighting the settings?',
+  bigIdeas: [
+    'High peak with a normal plateau is an airway problem. High peak with a high plateau is a lung, pleura, chest wall or trapped-gas problem.',
+    'When a ventilated patient crashes, take them off the machine first. That one move diagnoses and treats two of the five DOPES causes.',
+    'Auto-PEEP is a time problem. Give the lung more seconds to empty; the rate is the biggest lever.',
+    'Unexplained shock just after intubation in asthma or COPD is trapped gas until a disconnection proves otherwise.',
+    'Asynchrony is a mismatch at one of three moments: the start (trigger), the middle (flow) or the end (cycle) of the breath.',
+    'Fix asynchrony with the knob that matches the moment before reaching for sedation.',
+  ],
+  tools: ['pressure-decoder', 'desat-drill', 'breath-stack', 'asynchrony-lab'],
+  facts: [
+    { title: 'High-pressure alarm: hold and compare', body: '- Peak up, plateau normal: resistance. Kinked or bitten tube, mucus plug, bronchospasm.\n- Peak and plateau both up: compliance. Pneumothorax, mainstem tube, edema, collapse, ARDS, tense abdomen, auto-PEEP. Exclude pneumothorax and auto-PEEP first.\n- Resistance = (peak - plateau) / flow; normal is under 15 cm H2O/L/s.', src: ['vt-walter2018'] },
+    { title: 'Low-pressure or low-volume alarm', body: 'Gas is leaving somewhere other than the lung: circuit apart, cuff leak, tube out of the trachea, or a leaking chest drain. In pressure modes a stiff lung or blocked tube also shows up as low exhaled volume, because the pressure is fixed. A patient who pulls very hard can also lower the airway pressure.', src: ['vt-walter2018', 'vt-emrath2021'] },
+    { title: 'DOPES', body: 'The five causes of sudden deterioration on a ventilator:\n- D: displaced tube (out, or in the right mainstem)\n- O: obstructed tube (plug, clot, kink, bite)\n- P: pneumothorax\n- E: equipment failure (circuit, oxygen supply, ventilator)\n- S: stacked breaths (auto-PEEP)', src: ['vt-statpearls'] },
+    { title: 'The first minute of a crash', body: '- Disconnect and bag by hand with 100% oxygen at 8-10 breaths a minute in adults.\n- Easy to bag and recovering: the ventilator or circuit was the fault.\n- Hard to bag: tube, bronchospasm or pneumothorax.\n- Look at the capnogram and tube depth, pass a suction catheter, compare both sides of the chest.\n- Shock with one silent, overfilled side: decompress without waiting for a film.', src: ['vt-walter2018', 'vt-statpearls'] },
+    { title: 'Auto-PEEP: definition and how to see it', body: '- Auto-PEEP (intrinsic PEEP): pressure left in the alveoli at end-expiration above the set PEEP, because the breath did not finish leaving. The enlarged lung is called dynamic hyperinflation.\n- Clue: expiratory flow has not returned to zero when the next breath starts.\n- Measure: an expiratory hold in a passive patient gives total PEEP; subtract set PEEP.\n- One time constant empties 63% of the breath and three empty 95%. In COPD a time constant can be several seconds.', src: ['vt-emrath2021', 'vt-tau2025'] },
+    { title: 'Emptying the trapped lung', body: '- First lower the rate: 10-14 a minute.\n- Then tidal volume 6-8 mL/kg and faster flow (80-100 L/min) for an I:E of 1:4 to 1:5. Fast flow raises the peak but not the alveolar pressure.\n- Keep plateau under 30 and auto-PEEP under 10 cm H2O. In children with obstruction PEMVECC allows a plateau up to 30.\n- Bronchodilators, steroids, suction and enough sedation to stop extra breaths.\n- Accept a high PaCO2 with pH about 7.20.', src: ['vt-gayen2024', 'vt-walter2018', 'vt-tuxen1987', 'vt-pemvecc2017'] },
+    { title: 'The 1.4 L warning', body: 'In asthma, the gas above resting volume at end-inspiration (VEI) predicts harm: 11 of 17 patients at 1.4 L or more had complications, none of 5 below it. Peak pressure did not track this volume; it follows inspiratory flow.', src: ['vt-williams1992', 'vt-tuxen1987'] },
+    { title: 'External PEEP when there is auto-PEEP', body: '- Patient triggering with ineffective efforts: set PEEP near 75% of intrinsic PEEP so that less effort reaches the trigger.\n- Passive patient with severe asthma: extra PEEP can add to hyperinflation. Keep it low and check that plateau does not rise.\nAdvice differs between reviews; the plateau is the referee.', src: ['vt-oliveira2021', 'vt-gayen2024'], varies: true },
+    { title: 'Hypotension after intubation', body: '- Positive pressure cuts venous return; the empty or right-failing heart suffers most. Loss of sympathetic drive with induction adds to it.\n- Auto-PEEP: disconnect for 30-60 s. Pressure recovers if trapped gas was the cause; restart with a lower rate.\n- No recovery: look for a tension pneumothorax, then for hypovolemia and right heart failure.', src: ['vt-alviar2018', 'vt-gayen2024', 'vt-walter2018'] },
+    { title: 'The seven asynchronies', body: '- Ineffective triggering: effort, no breath.\n- Auto-triggering: breath, no effort.\n- Double triggering: one effort, two breaths.\n- Reverse triggering: the machine breath sets off the effort.\n- Insufficient flow (flow starvation): patient wants gas faster than it comes.\n- Premature cycling: breath ends before the effort.\n- Delayed cycling: breath outlasts the effort.\nExcessive flow was not classed as an asynchrony. The panel did not agree on fixes, so treatment below rests on physiology and small studies.', src: ['vt-synapse2026'], updated: 'Consensus 2026' },
+    { title: 'Asynchrony index', body: 'Asynchronous events / (ventilator breaths + missed efforts) x 100. Above 10% is high.\n- 24% of 62 patients were above it; they were ventilated 25.5 against 7.5 days.\n- In 50 patients followed breath by breath, ICU mortality was 67% (4 of 6) above 10% and 14% below it.\nBoth are associations in small groups: sicker patients may simply fight the ventilator more.', src: ['vt-thille2006', 'vt-blanch2015', 'vt-synapse2026'] },
+    { title: 'Trigger faults', body: '- Ineffective effort: dip in pressure and bump in expiratory flow with no breath. Usual cause: too much support and trapped gas. Cutting pressure support from 20 to 13 cm H2O took the asynchrony index from 45% to 0% in one study.\n- Auto-triggering: over-sensitive trigger, leak, water in the circuit, heartbeat. Desensitize the trigger, drain, seal.\n- Double triggering: machine inspiration shorter than the patient\'s. The two volumes add up. Lengthen inspiration or use pressure support.', src: ['vt-oliveira2021', 'vt-thille2008'] },
+    { title: 'Cycling faults', body: 'Pressure support ends when flow falls to a share of its peak, 25% by default.\n- Obstructed lung: flow decays slowly, the breath runs on (delayed). Raise the threshold, for example to 40-60%.\n- Stiff lung: flow decays fast, the breath stops early (premature). Lower the threshold.\n- In pressure or volume control, change the inspiratory time instead.', src: ['vt-jolliet2006', 'vt-oliveira2021'] },
+    { title: 'Flow starvation and reverse triggering', body: '- Flow starvation: scooped pressure curve in volume control. Raise the flow, change to a pressure-targeted mode, and treat pain, fever and acidosis.\n- Reverse triggering: seen in deeply sedated ARDS patients on assist-control. Every machine breath is followed by an effort at a fixed delay. It can cause double breaths and make a plateau unreadable.', src: ['vt-oliveira2021', 'vt-akoumianaki2013'] },
+    { title: 'Measuring drive and effort', body: '- P0.1: pressure drop in the first 0.1 s of an occluded breath. Target about 1.5 to 3.5 cm H2O; higher means high drive.\n- Expiratory occlusion swing: muscle pressure (Pmus) = 0.75 x swing. A swing of 20 or more means Pmus over 15 (high); under 7 means Pmus under 5 (low).\n- Dynamic transpulmonary driving pressure = (peak - PEEP) + 2/3 x swing.', src: ['vt-giosa2024', 'vt-bertoni2019'] },
+    { title: 'Protecting the diaphragm', body: 'Both rest and overload injure it. By day 4 thickness had fallen by at least 10% in 41% of patients (too little effort) and risen by at least 10% in 24% (too much); both groups did worse. Aim for some effort, neither absent nor heaving.', src: ['vt-heunks2018', 'vt-giosa2024'] },
+  ],
+  traps: [
+    'Raising the rate for hypercapnia in asthma. It shortens expiration and turns hypercapnia into shock.',
+    'Silencing a high-pressure alarm by raising its limit. Measure the plateau first.',
+    'Needling the left chest after a turn without reading the tube depth. A right mainstem tube is also silent on the left.',
+    'Waiting for a chest film in a patient with shock and one silent side.',
+    'Deep sedation as the first answer to asynchrony. It causes reverse triggering and wastes the diaphragm; fix trigger, flow or cycling first.',
+    'Counting only the ventilator\'s rate. Missed efforts hide the true respiratory rate; count the chest or the flow bumps.',
+    'Missing double triggering in ARDS. Two breaths of 6 mL/kg back to back can deliver close to 12 mL/kg.',
+  ],
+};
+const qTrouble: Question[] = [
+  { id: 'vent-trouble-1', topic: 'vent-trouble', stem: 'A ventilated man with asthma triggers the high-pressure alarm. Volume control, 60 L/min. Peak pressure 58, plateau 22, total PEEP 7 cm H2O. What explains the alarm?', choices: ['Low lung compliance from new collapse', 'High resistance to flow in the airway', 'Tension pneumothorax on one side', 'High set PEEP adding to the plateau'], answer: 1, why: 'The peak-plateau gap is 36 cm H2O at 1 L/s, so resistance is 36 cm H2O/L/s; normal is under 15. Collapse or a tension pneumothorax would lift the plateau too, and a total PEEP of 7 cannot explain a peak of 58.', src: ['vt-walter2018'] },
+  { id: 'vent-trouble-2', topic: 'vent-trouble', stem: 'A woman with ARDS suddenly desaturates. Peak 54, plateau 46 cm H2O, BP 70/40 mmHg. The left chest is silent and overexpanded; tube depth is unchanged at 21 cm. Best next step?', choices: ['Portable chest film, then decide', 'Nebulized salbutamol and more sedation', 'Bolus of saline and raise the PEEP', 'Decompress the left chest immediately'], answer: 3, why: 'Shock with a high plateau and one silent, overfilled side is a tension pneumothorax, a bedside diagnosis. A film costs minutes she does not have. Bronchospasm would leave the plateau near its old value, and more PEEP makes the tension worse.', src: ['vt-walter2018'] },
+  { id: 'vent-trouble-3', topic: 'vent-trouble', stem: 'Ten minutes after intubation for severe asthma, a 24-year-old has BP 62/30 mmHg. The ventilator rate is 24 and expiratory flow never reaches zero. Both lungs are equally overinflated. What do you do first?', choices: ['Disconnect the tube and let the chest empty', 'Start norepinephrine and keep the settings', 'Raise the rate to clear the carbon dioxide', 'Insert chest drains on both sides'], answer: 0, why: 'Trapped gas is blocking venous return. Disconnection for 30-60 s is both test and treatment; then restart at 10-14 a minute. A vasopressor leaves the cause in place, a faster rate worsens it, and drains come next only if pressure fails to recover.', src: ['vt-gayen2024', 'vt-walter2018'] },
+  { id: 'vent-trouble-4', topic: 'vent-trouble', stem: 'A man with COPD is on pressure support 20, PEEP 5. Tidal volume is 11 mL/kg PBW. The ventilator counts 13 breaths a minute, but you count 26 chest efforts, half of them with only a small bump in expiratory flow. Best change?', choices: ['Raise the pressure support to 25 cm H2O', 'Sedate him until the extra efforts stop', 'Lower the pressure support stepwise', 'Lower the cycle-off threshold to 10%'], answer: 2, why: 'These are ineffective efforts from overassistance: large breaths trap gas that the next effort cannot overcome. Lowering support from 20 to 13 cm H2O took the asynchrony index from 45% to 0% in one study. More support or a lower cycle-off threshold makes breaths longer and larger, and sedation hides the problem.', src: ['vt-thille2008', 'vt-oliveira2021'] },
+  { id: 'vent-trouble-5', topic: 'vent-trouble', stem: 'A febrile patient on volume control, flow 35 L/min, looks air hungry. The pressure curve is scooped out in mid-inspiration on every breath. Which setting addresses the mismatch directly?', choices: ['A less sensitive trigger', 'A higher inspiratory flow', 'A higher set respiratory rate', 'A longer expiratory time'], answer: 1, why: 'Scooping means the patient demands more flow than the fixed 35 L/min; raising it to 60 or more, or using a pressure-targeted mode, meets the demand. The breath is triggered normally, so trigger, rate and expiratory time do not touch the fault. Treat the fever as well.', src: ['vt-oliveira2021', 'vt-synapse2026'] },
+  { id: 'vent-trouble-6', topic: 'vent-trouble', stem: 'A patient with ARDS on 6 mL/kg volume control shows pairs of breaths with almost no exhalation between them. What is the main danger?', choices: ['Loss of the set PEEP in every cycle', 'A falling minute ventilation', 'Drying of the airway mucosa', 'Tidal volumes near 12 mL/kg'], answer: 3, why: 'In double triggering the second breath lands on top of the first, so the lung holds nearly twice the set volume and lung-protective ventilation is lost. Minute ventilation rises, not falls, and PEEP is still applied.', src: ['vt-oliveira2021'] },
+  { id: 'vent-trouble-7', topic: 'vent-trouble', stem: 'A deeply sedated patient with ARDS is on assist-control at 24. All breaths are started by the clock. An inspiratory effort follows each one after the same short delay. What is this?', choices: ['Reverse triggering', 'Auto-triggering', 'Ineffective triggering', 'Delayed cycling'], answer: 0, why: 'The machine breath comes first and entrains the effort: reverse triggering, first described in deeply sedated ARDS patients. In auto-triggering there is no effort before or after, and in ineffective triggering an effort occurs without any breath.', src: ['vt-akoumianaki2013', 'vt-synapse2026'] },
+  { id: 'vent-trouble-8', topic: 'vent-trouble', stem: 'A patient on pressure support 10 over PEEP 5 looks calm. An expiratory occlusion shows a pressure swing of 24 cm H2O. What does this tell you?', choices: ['Effort is absent: reduce the sedation', 'Effort is ideal: change nothing', 'Effort is high: muscle pressure near 18', 'Effort cannot be judged from this test'], answer: 2, why: 'Pmus = 0.75 x 24 = 18 cm H2O; above 15 is high effort. The dynamic transpulmonary driving pressure is 10 + 2/3 x 24 = 26 cm H2O, far more than the ventilator shows. A quiet face does not exclude it.', src: ['vt-bertoni2019', 'vt-giosa2024'] },
+  { id: 'vent-trouble-9', topic: 'vent-trouble', stem: 'A ventilated patient desaturates right after being rolled. BP is stable. The left chest does not move. The tube, charted at 22 cm at the lips, now reads 27 cm. What next?', choices: ['Needle decompression on the left', 'Raise PEEP to reopen the left lung', 'Change the tube for a larger one', 'Send for a chest film and wait', 'Pull the tube back and re-examine'], answer: 4, why: 'The tube moved 5 cm deeper into the right main bronchus, so the left lung is not ventilated. Pulling it back fixes it in seconds. A needle could create a pneumothorax in a lung that has none, and PEEP cannot reach a lung without a tube.', src: ['vt-walter2018', 'vt-statpearls'] },
+];
+const fcTrouble: Flashcard[] = [
+  { id: 'fc-vent-trouble-1', topic: 'vent-trouble', front: 'High peak, normal plateau', back: 'Airway resistance: kink, bite, plug, bronchospasm.' },
+  { id: 'fc-vent-trouble-2', topic: 'vent-trouble', front: 'High peak and high plateau', back: 'Low compliance: pneumothorax, mainstem tube, edema, collapse, ARDS, abdomen, or auto-PEEP.' },
+  { id: 'fc-vent-trouble-3', topic: 'vent-trouble', front: 'DOPES', back: 'Displaced tube, Obstructed tube, Pneumothorax, Equipment failure, Stacked breaths.' },
+  { id: 'fc-vent-trouble-4', topic: 'vent-trouble', front: 'Auto-PEEP', back: 'Alveolar pressure above set PEEP at end-expiration because exhalation was incomplete. Total PEEP (expiratory hold) minus set PEEP.' },
+  { id: 'fc-vent-trouble-5', topic: 'vent-trouble', front: 'Strongest lever against auto-PEEP', back: 'A lower respiratory rate (10-14 a minute). It adds the most expiratory time.' },
+  { id: 'fc-vent-trouble-6', topic: 'vent-trouble', front: 'Shock after intubation in asthma: first move', back: 'Disconnect the ventilator for 30-60 s. Recovery = trapped gas. No recovery = look for pneumothorax.' },
+  { id: 'fc-vent-trouble-7', topic: 'vent-trouble', front: 'Asynchrony index', back: 'Asynchronous events / (ventilator breaths + missed efforts) x 100. Above 10% is high.' },
+  { id: 'fc-vent-trouble-8', topic: 'vent-trouble', front: 'Ineffective triggering: look and fix', back: 'Flow bump and pressure dip without a breath. Less support, smaller breaths, external PEEP near 75% of intrinsic PEEP.' },
+  { id: 'fc-vent-trouble-9', topic: 'vent-trouble', front: 'Double triggering: cause and danger', back: 'Machine inspiration shorter than the patient\'s. Two volumes stack, close to twice the set VT.' },
+  { id: 'fc-vent-trouble-10', topic: 'vent-trouble', front: 'Cycle-off threshold in COPD and in stiff lungs', back: 'Default 25% of peak flow. COPD: raise it (delayed cycling). Stiff lung: lower it (premature cycling).' },
+  { id: 'fc-vent-trouble-11', topic: 'vent-trouble', front: 'P0.1', back: 'Airway pressure drop in the first 0.1 s of an occluded effort: respiratory drive. Target about 1.5-3.5 cm H2O.' },
+  { id: 'fc-vent-trouble-12', topic: 'vent-trouble', front: 'Pmus from an expiratory occlusion', back: '0.75 x occlusion swing. Over 15 cm H2O is high, under 5 is low.' },
+];
+const cTrouble: CaseFile[] = [
+  {
+    id: 'case-vent-trouble-1', topic: 'vent-trouble', title: 'Asthma, twenty minutes after the tube', setting: 'Emergency department. A 29-year-old woman, PBW 57 kg, was intubated for a life-threatening asthma attack. She is sedated and paralyzed.',
+    steps: [
+      { prompt: 'The monitor alarms. What do you do in the next ten seconds?', data: [{ label: 'BP', value: '64/32 mmHg', flag: 'low' }, { label: 'HR', value: '142 /min', flag: 'high' }, { label: 'Peak', value: '66 cm H2O', flag: 'high' }, { label: 'Rate', value: '22 /min', flag: 'high' }, { label: 'SpO2', value: '91%' }], choices: [
+        { text: 'Raise the peak pressure alarm limit and give a fluid bolus', feedback: 'The alarm is telling you something. Fluid helps, but the obstruction to venous return stays.' },
+        { text: 'Take her off the ventilator', correct: true, feedback: 'At rate 22 a cycle is 2.7 s; an obstructed lung cannot empty. Disconnection is test and treatment in one.' },
+        { text: 'Put a needle into both sides of the chest', feedback: 'Equal, overinflated sides fit trapped gas. Needles come if disconnection fails.' },
+      ] },
+      { prompt: 'Air sighs out for 40 seconds. BP is now 98/54. What was the mechanism?', data: [{ label: 'BP', value: '98/54 mmHg' }, { label: 'Breath sounds', value: 'equal, faint wheeze' }], choices: [
+        { text: 'The induction drug wore off in that minute', feedback: 'Possible contributor, but timing with the long exhalation points to the lung.' },
+        { text: 'Coronary spasm that resolved by itself', feedback: 'Nothing suggests it, and it would not follow the disconnection.' },
+        { text: 'Trapped gas had blocked venous return', correct: true, feedback: 'Auto-PEEP raised pleural and right atrial pressure. The gradient for venous return is only 4-8 mmHg, so little is needed to stop it.' },
+      ] },
+      { prompt: 'You reconnect. Which settings?', choices: [
+        { text: 'VT 400 mL, rate 12, flow 80 L/min, PEEP 5 or less', correct: true, feedback: '7 mL/kg, a 5 s cycle with 0.3 s inspiration: about 4.7 s to exhale.' },
+        { text: 'VT 570 mL, rate 14, flow 40 L/min, PEEP 5', feedback: '10 mL/kg with slow flow: larger breaths and less time to exhale.' },
+        { text: 'VT 340 mL, rate 28, flow 80 L/min, PEEP 0', feedback: 'The small breath is fine, but a 2.1 s cycle rebuilds the trap.' },
+        { text: 'VT 400 mL, rate 12, flow 80 L/min, PEEP 14', feedback: 'In a passive asthmatic, high external PEEP can add to hyperinflation.' },
+      ] },
+      { prompt: 'Thirty minutes later the gas is back. Respond.', data: [{ label: 'pH', value: '7.21', flag: 'low' }, { label: 'PaCO2', value: '74 mmHg', flag: 'high' }, { label: 'Peak / plateau', value: '55 / 24 cm H2O' }, { label: 'Auto-PEEP', value: '6 cm H2O' }], choices: [
+        { text: 'Rate up to 20 to bring the pH above 7.30', feedback: 'You would trade a tolerable pH for renewed trapping.' },
+        { text: 'Cut flow to 40 L/min because the peak is 55', feedback: 'The peak reflects flow through narrow airways. The plateau of 24 is safe; slower flow only steals expiratory time.' },
+        { text: 'Keep the settings and treat the bronchospasm', correct: true, feedback: 'pH about 7.20 is acceptable, plateau is under 30 and auto-PEEP under 10. Bronchodilators and steroids do the rest.' },
+      ] },
+      { prompt: 'Four hours later BP falls again. You disconnect for a minute: no change.', data: [{ label: 'BP', value: '68/40 mmHg', flag: 'low' }, { label: 'Plateau', value: '45 cm H2O', flag: 'high' }, { label: 'Right chest', value: 'silent, hyperexpanded', flag: 'high' }], choices: [
+        { text: 'Repeat the disconnection for two more minutes', feedback: 'The test has given its answer: this is not trapped gas.' },
+        { text: 'Decompress the right chest', correct: true, feedback: 'No recovery off the ventilator, a jump in plateau and a silent right side: tension pneumothorax. Drain after the decompression.' },
+        { text: 'Order an urgent CT of the chest', feedback: 'She would arrest on the way. This is a clinical diagnosis.' },
+      ] },
+    ],
+    takeaway: 'In obstruction, shock means disconnect first and needle second; then buy expiratory time with a low rate and accept the PaCO2.', src: ['vt-gayen2024', 'vt-walter2018', 'vt-alviar2018', 'vt-tuxen1987'],
+  },
+  {
+    id: 'case-vent-trouble-2', topic: 'vent-trouble', title: 'The infant whose ventilator will not stop alarming', setting: 'PICU. A 5-month-old, 6.5 kg, day 3 of ventilation for bronchiolitis. Cuffed 3.5 mm tube, volume control 45 mL.',
+    steps: [
+      { prompt: 'High-pressure alarm. You do an inspiratory hold. Where is the problem?', data: [{ label: 'Peak', value: '39 cm H2O', flag: 'high' }, { label: 'Plateau', value: '17 cm H2O' }, { label: 'Total PEEP', value: '6 cm H2O' }], choices: [
+        { text: 'In the lung: compliance has dropped', feedback: 'The plateau of 17 is unchanged and well under the limit of 28.' },
+        { text: 'In the pleura: a pneumothorax', feedback: 'That would raise the plateau with the peak.' },
+        { text: 'In the tube or the airways', correct: true, feedback: 'A 22 cm H2O gap between peak and plateau is flow resistance. A 3.5 mm tube blocks easily.' },
+      ] },
+      { prompt: 'Saturation starts to fall quickly. First move?', data: [{ label: 'SpO2', value: '79%', flag: 'low' }, { label: 'HR', value: '172 /min', flag: 'high' }], choices: [
+        { text: 'Bag with 100% oxygen and watch the capnogram', correct: true, feedback: 'You remove the machine from the list and learn whether the tube is in the trachea and open, all in seconds.' },
+        { text: 'Deepen sedation and wait for the next gas', feedback: 'Sedation does not open a tube, and a gas takes minutes.' },
+        { text: 'Raise the tidal volume to 65 mL', feedback: '10 mL/kg pushed through a blocked tube raises the peak, not the ventilation.' },
+      ] },
+      { prompt: 'The bag is very stiff. What do the findings mean, and what do you do?', data: [{ label: 'Capnogram', value: 'small, slurred' }, { label: 'Tube depth', value: '11 cm, unchanged' }, { label: 'Suction catheter', value: 'stops inside the tube' }, { label: 'Chest', value: 'poor rise, both sides' }], choices: [
+        { text: 'Tube too deep: pull it back 2 cm', feedback: 'Depth is unchanged and both sides are equally poor.' },
+        { text: 'Tube blocked: clear it or replace it now', correct: true, feedback: 'O in DOPES. A catheter that will not pass is the sign. If one attempt at suction fails, remove the tube, use a mask and reintubate.' },
+        { text: 'Severe bronchospasm: start salbutamol', feedback: 'Bronchospasm does not stop a catheter inside the tube.' },
+      ] },
+      { prompt: 'New tube, SpO2 97%. Now on pressure support. Count: 48 chest efforts a minute, 30 ventilator breaths. What is it?', data: [{ label: 'Exhaled VT', value: '68 mL (10.5 mL/kg)', flag: 'high' }, { label: 'Expiratory flow', value: 'bumps without a breath' }], choices: [
+        { text: 'Auto-triggering: make the trigger less sensitive', feedback: 'Auto-triggering gives more machine breaths than efforts. Here it is the other way round.' },
+        { text: 'Double triggering: lengthen inspiration', feedback: 'There would be pairs of machine breaths, not missing ones.' },
+        { text: 'Normal for age: leave it', feedback: 'The rate may fit an infant, but 18 efforts a minute get no breath.' },
+        { text: 'Ineffective efforts: lower the support', correct: true, feedback: 'Breaths of 10.5 mL/kg are too large, exceed the pediatric limit of 10 and trap gas. Smaller breaths let the efforts through.' },
+      ] },
+      { prompt: 'Next morning the ventilator rate jumps to 60. The baby is asleep with no visible effort, and the flow trace ripples.', data: [{ label: 'Set trigger', value: 'most sensitive' }, { label: 'Tubing', value: 'water pooling, bubbling', flag: 'high' }], choices: [
+        { text: 'Sedate: the infant is agitated', feedback: 'There is no effort to suppress.' },
+        { text: 'Raise pressure support for tachypnea', feedback: 'These are not the infant\'s breaths. More support would overventilate.' },
+        { text: 'Drain the tubing and reset the trigger', correct: true, feedback: 'Moving water makes pressure and flow ripples that fire an over-sensitive trigger: auto-triggering. Check for a leak as well.' },
+      ] },
+    ],
+    takeaway: 'Peak minus plateau finds the blocked tube, a catheter proves it, and counting efforts against breaths names the asynchrony.', src: ['vt-walter2018', 'vt-pemvecc2017', 'vt-oliveira2021', 'vt-statpearls'],
+  },
+];
+
+/* ═════════════════════════ topic 3: liberation and tracheostomy */
+const tWean: Topic = {
+  id: 'weaning', name: 'Liberation and tracheostomy', short: 'Liberation', pillar: 'ventilator', hue: 255, icon: 'Timer',
+  oneLiner: 'Most patients do not need weaning; they need someone to test, every day, whether they still need the ventilator.',
+  bigIdeas: [
+    'Screen every ventilated patient every day. The commonest delay is not failed trials but trials nobody started.',
+    'A breathing trial asks one question: can this patient carry the load without help? Thirty minutes on pressure support 5-8 answers it.',
+    'A failed trial is a diagnosis to make: heart, muscle, lung load, brain or anxiety.',
+    'Extubation is a second question: airway open, cough strong, secretions few, mind awake.',
+    'Plan the support for after extubation before you pull the tube: high-flow for low risk, NIV for high risk.',
+    'Waiting for a tracheostomy costs no lives and spares about half of the patients an operation.',
+  ],
+  tools: ['readiness', 'sbt-monitor', 'extubation-plan', 'trach-timing'],
+  facts: [
+    { title: 'Terms', body: '- Liberation (older term: weaning): getting a patient off the ventilator.\n- SBT: spontaneous breathing trial, 30-120 min on little or no support.\n- SAT: spontaneous awakening trial, a planned pause in sedation.\n- Extubation failure: reintubation, usually counted within 48 h to 7 days depending on the study.\n- ERT: extubation readiness test, the pediatric bundle built around an SBT.', src: ['vt-aarc2024', 'vt-peds2023'] },
+    { title: 'Daily readiness screen (adults)', body: '- Cause improving\n- SpO2 90% or more on FiO2 0.40 or less, or PaO2/FiO2 150 or more, with PEEP 8 or less\n- Rate 35 or less\n- No or little vasopressor (TIP-EX: 0.3 mcg/kg/min or less; ARDSNet: none)\n- Awake enough (RASS +1 to -2), adequate cough\n- Suctioned fewer than 3 times in 8 h\nAnyone ventilated over 24 h should be on a liberation protocol.', src: ['vt-tipexprot', 'vt-subira2019', 'vt-ardsnet', 'vt-ats2017'] },
+    { title: 'How to run the trial', body: '- Pressure support 5-8 cm H2O for the first trial (CHEST/ATS 2017); AARC 2024 accepts it with or without support up to 8.\n- 30 min is enough. Pressure support 8 for 30 min led to 82.3% successful extubation against 74.0% with a 2-hour T-piece.\n- In high-risk patients the two methods gave equal results (TIP-EX).\n- Do it before noon and do not raise FiO2 for it.\n- Screening more than once a day gave no overall gain (FAST-NAWC).', src: ['vt-chest2017', 'vt-aarc2024', 'vt-subira2019', 'vt-tipex2022', 'vt-burns2024'], updated: 'AARC 2024' },
+    { title: 'When to stop', body: 'Stop and return to support for any of these:\n- Rate over 35 or accessory muscle use\n- SpO2 under 90% (under 88% in chronic lung disease)\n- Heart rate over 140 or up by more than 20%\n- Systolic pressure under 90 or over 180 mmHg\n- New arrhythmia, agitation, sweating, falling consciousness', src: ['vt-subira2019', 'vt-tipexprot'] },
+    { title: 'RSBI', body: 'Rapid shallow breathing index = rate / tidal volume in liters. A rate of 25 with 400 mL gives 62.5. Above 105 predicts failure. In the original validation set sensitivity was 0.97 and specificity 0.64, so a low value does not guarantee success. AARC 2024: you do not need it to decide who gets a trial. Pressure support lowers it.', src: ['vt-yang1991', 'vt-aarc2024'] },
+    { title: 'Why trials fail', body: '- Heart: blood pressure and heart rate climb, then saturation falls. Weaning-induced pulmonary edema explained 59% of failed trials in one study; COPD, heart disease and obesity raise the risk. Fluid removal usually makes the next trial succeed.\n- Muscle: volumes shrink, rate climbs, CO2 rises.\n- Load: bronchospasm, secretions, stiff lungs, fever, acidosis.\n- Mind: anxiety, pain, delirium, sedation.', src: ['vt-liu2016', 'vt-icuaw2020', 'vt-aarc2024'] },
+    { title: 'After a passed trial', body: 'Check cough, secretions, swallowing of saliva, consciousness and the larynx. Reconnecting for 1 h of rest before extubation cut reintubation at 48 h from 14% to 5% in one trial of 470 patients. Practice differs between units.', src: ['vt-reconnect2017', 'vt-aarc2024'], varies: true },
+    { title: 'Cuff leak test', body: '- Who: only patients at high risk of stridor (long or traumatic intubation, large tube, high cuff pressure, female sex).\n- How: assist-control, deflate the cuff, take the inspired volume minus the mean of the three lowest of six exhaled volumes.\n- Read: 110 mL is the usual cutoff; studies used 50-283 mL or 10-57% of the breath.\n- Accuracy: sensitivity 62%, specificity 87% for airway obstruction. A leak reassures; no leak is often a false alarm.', src: ['vt-ats2017', 'vt-pluijms2015', 'vt-kuriyama2020'] },
+    { title: 'Steroids before extubation (adults)', body: '- Failed leak test: systemic steroid at least 4 h before extubation. No repeat test is needed.\n- Methylprednisolone 20 mg IV every 4 h, 4 doses, starting 12 h before: laryngeal edema 3% against 22%, reintubation 4% against 8%.\n- Alternatives in trials: methylprednisolone 40 mg once 4 h before; dexamethasone 5 mg every 6 h for 4 doses.\n- Stridor afterwards: methylprednisolone 20-40 mg IV and nebulized epinephrine 1 mg in 5 mL. Do not delay reintubation.', src: ['vt-ats2017', 'vt-francois2007', 'vt-pluijms2015', 'vt-chest2017'] },
+    { title: 'Support after extubation (adults)', body: '- Low risk: high-flow nasal oxygen (HFNC). Reintubation at 72 h 4.9% against 12.2% with conventional oxygen.\n- High risk: NIV straight away, with HFNC between sessions. HIGH-WEAN: first session at least 4 h, then at least 12 h a day for 48 h; reintubation 11.8% against 18.2%.\n- Very high risk (4 or more factors): humidified NIV 23% against HFNC 39%.\n- Start it at extubation, not when distress appears.', src: ['vt-ats2026', 'vt-hernandez2016', 'vt-highwean2019', 'vt-hernandez2022', 'vt-chest2017'], updated: 'ATS 2026' },
+    { title: 'Who is high risk for reintubation', body: 'Older than 65, chronic heart or lung disease, hypercapnia during the trial, BMI over 30, more than one comorbidity, weak cough or many secretions, airway patency problems, difficult or prolonged weaning, APACHE II over 12 on the day, heart failure as the reason for ventilation.', src: ['vt-hernandez2016', 'vt-highwean2019', 'vt-chest2017'] },
+    { title: 'How long weaning takes', body: 'Counted from the first separation attempt (WIND):\n- Short: 1 day or less. Mortality 6%.\n- Difficult or intermediate: 2-6 days. Mortality 17%.\n- Prolonged: 7 days or more. Mortality 29%.\nIn WEAN SAFE (50 countries) 65.0% were weaned by day 90, and 22.4% waited 5 days or more from eligibility to the first attempt.', src: ['vt-wind2017', 'vt-weansafe2023'] },
+    { title: 'Weakness, sedation, mobility', body: '- ICU-acquired weakness: MRC sum score under 48 of 60; under 36 is severe. Median prevalence 43%.\n- Prevention: least sedation, early mobilization, no hyperglycemia, no parenteral nutrition in week 1.\n- PADIS 2025: dexmedetomidine over propofol when light sedation or less delirium is the priority; enhanced mobilization over usual care.\n- ABCDEF bundle: Assess pain, Both awakening and breathing trials, Choice of sedation, Delirium, Early mobility, Family. In 15,226 adults, days with the full bundle had lower odds of ventilation the next day (0.28).', src: ['vt-icuaw2020', 'vt-padis2025', 'vt-bundle2019'], updated: 'PADIS 2025' },
+    { title: 'Tracheostomy: when', body: '- TracMan: by day 4 or after day 10. 30-day deaths 30.8% and 31.5%; only 44.9% of the late group ever needed one.\n- SETPOINT2, severe stroke: day 5 or day 10. No better function at 6 months.\n- Pooled trials (3,586 patients): shorter ICU stay with early tracheostomy, low certainty; no firm effect on death or pneumonia.\nWithout an airway reason, waiting until about day 10 loses nothing. A 2026 Saudi guideline conditionally favors going early.', src: ['vt-tracman2013', 'vt-setpoint2022', 'vt-merola2024', 'vt-saudi2026'], varies: true },
+    { title: 'Tracheostomy: getting off and out', body: '- Cuff pressure 20-30 cm H2O while ventilated. Deflate the cuff for time off the ventilator once an occlusion test shows an open upper airway.\n- Speaking valve only with the cuff down: with it up the patient cannot exhale.\n- Days 1-2 up to 12 h off, from day 3 up to 24 h.\n- Decannulate on suction frequency (2 or fewer per 8 h over 24 h), 5-minute capping and a 50 mL water swallow. REDECAP: 6 days against 13 with 24-hour capping.', src: ['vt-skr2026', 'vt-redecap2020'], updated: 'French consensus 2026' },
+    { title: 'Children', body: '- Screen by protocol. SANDWICH: FiO2 0.45 or less, SpO2 95% or more, PEEP 8 or less, peak 22 or less, cough present.\n- SBT 30 min on pressure support or CPAP at standard risk; CPAP alone for 60-120 min at high risk.\n- Pass (RESTORE): SpO2 95% or more, exhaled VT at least 5 mL/kg, rate 20-60 under 6 months, 15-45 to 2 years, 15-40 to 5 years, 10-35 above.\n- Leak pressure over 25 cm H2O or a traumatic intubation: dexamethasone at least 6 h before (0.5 mg/kg, maximum 10 mg, in one trial).\n- High risk: HFNC, CPAP or NIV at once; under 1 year CPAP rather than HFNC.', src: ['vt-peds2023', 'vt-sandwich2021', 'vt-ert2017', 'vt-anene1996', 'vt-dexanma2023'] },
+  ],
+  traps: [
+    'Waiting for a perfect gas before the first trial. If the screen is passed, test today.',
+    'Skipping the trial because the RSBI is high. AARC 2024 does not use it to decide who is tested.',
+    'Repeating the same failed trial each morning. Name the cause and treat it in between.',
+    'Testing the cuff leak in everyone. A false alarm delays extubation in patients who would have done well.',
+    'Giving the steroid an hour before extubation. It needs at least 4 h in adults and 6 h in children, and works better with 12.',
+    'Using NIV to rescue established distress and postponing the tube. Preventive use works; delayed reintubation harms.',
+    'Capping or fitting a speaking valve with the cuff inflated.',
+    'Offering tracheostomy on day 3 as routine. About half of those patients will never need it.',
+  ],
+};
+const qWean: Question[] = [
+  { id: 'weaning-1', topic: 'weaning', stem: 'A man with resolving pneumonia, day 4: FiO2 0.35, PEEP 6, SpO2 96%, rate 20, no vasopressor, awake, strong cough. RSBI is 98 on minimal support. What now?', choices: ['Wait until the RSBI falls under 80', 'T-piece for two hours, twice today', 'Pressure support 5-8 for 30 minutes', 'Lower the set rate by 2 each day'], answer: 2, why: 'He passes the screen, so test him: pressure support 5-8 cm H2O for 30 min. In a randomized trial this gave more successful extubations than a 2-hour T-piece (82.3% against 74.0%). RSBI is not needed to start a trial, and stepwise rate reduction only delays the test.', src: ['vt-chest2017', 'vt-subira2019', 'vt-aarc2024'] },
+  { id: 'weaning-2', topic: 'weaning', stem: 'At 15 minutes of a breathing trial a woman ventilated for 16 days has rate 39, tidal volume 210 mL, SpO2 94%, end-tidal CO2 up from 38 to 49 mmHg, BP 134/72. What do you do?', choices: ['Return to full support and look for weakness', 'Continue to 30 minutes since SpO2 is normal', 'Extubate now to noninvasive ventilation', 'Raise the FiO2 and extend it to two hours'], answer: 0, why: 'Rate over 35 is a stop criterion, and RSBI is 39/0.21 = 186. Shrinking breaths with rising CO2 and a flat blood pressure point to weak muscles. Pushing on exhausts them, extubating a failing patient invites reintubation, and oxygen was never the problem.', src: ['vt-subira2019', 'vt-yang1991', 'vt-icuaw2020'] },
+  { id: 'weaning-3', topic: 'weaning', stem: 'A 74-year-old with ischemic heart disease fails a third trial. Each time BP climbs from 130 to 195 systolic, then saturation falls and crackles appear. Fluid balance is +7 L. Best plan?', choices: ['Tracheostomy this afternoon', 'Switch to daily T-piece trials', 'Start a course of methylprednisolone', 'Diuresis, then repeat the trial'], answer: 3, why: 'Hypertension followed by desaturation and crackles is weaning-induced pulmonary edema, found in 59% of failed trials in one study. After fluid removal the next trial usually succeeds. A T-piece removes even more support from the left ventricle, and tracheostomy does not treat the heart.', src: ['vt-liu2016'] },
+  { id: 'weaning-4', topic: 'weaning', stem: 'All four patients passed a breathing trial today. In whom does ATS/CHEST suggest a cuff leak test before extubation?', choices: ['A man ventilated 20 hours after surgery', 'A woman after a traumatic intubation, day 8', 'A man with a strong cough, day 2', 'Everyone, as part of the daily protocol'], answer: 1, why: 'The test is for patients at high risk of stridor: traumatic or difficult intubation, long intubation, large tube, high cuff pressure, female sex. Its specificity is good but many failures are false alarms, so testing everyone delays extubation for no benefit.', src: ['vt-ats2017', 'vt-pluijms2015'] },
+  { id: 'weaning-5', topic: 'weaning', stem: 'That patient has a leak of 60 mL. She is otherwise ready for extubation. What is the recommended approach?', choices: ['Postpone extubation until the leak passes 110 mL', 'Extubate now with nebulized epinephrine ready', 'Steroid now, extubate after 4 hours or more', 'Change to a smaller tube and retest tomorrow'], answer: 2, why: 'ATS/CHEST suggest systemic steroids at least 4 h before extubation after a failed test, and a repeat test is not required. Waiting for a leak prolongs ventilation, and a tube change adds trauma to a swollen larynx.', src: ['vt-ats2017', 'vt-chest2017', 'vt-francois2007'] },
+  { id: 'weaning-6', topic: 'weaning', stem: 'A 72-year-old with COPD passes the trial with a PaCO2 of 50 mmHg. What support should start at extubation?', choices: ['NIV, with high-flow oxygen between sessions', 'Conventional oxygen by face mask at 6 L/min', 'High-flow oxygen, NIV only if distress appears', 'No oxygen unless SpO2 falls below 88%'], answer: 0, why: 'Age, chronic lung disease and hypercapnia make this high risk. HIGH-WEAN showed fewer reintubations with NIV plus HFNC than HFNC alone (11.8% against 18.2%), and ATS 2026 suggests NIV for high-risk patients. Waiting for distress turns prevention into rescue.', src: ['vt-highwean2019', 'vt-ats2026', 'vt-chest2017'] },
+  { id: 'weaning-7', topic: 'weaning', stem: 'A 4-year-old, 16 kg, had three intubation attempts. Gas leaks around the deflated cuff only at 32 cm H2O. Extubation is planned for tomorrow morning. Which order fits the trial evidence?', choices: ['Dexamethasone 16 mg IV at the time of extubation', 'Dexamethasone 8 mg IV, first dose this evening', 'Methylprednisolone 20 mg IV after extubation', 'No steroid: a leak at any pressure is enough'], answer: 1, why: 'Multiple attempts and a leak pressure over 25 cm H2O mark high risk. 0.5 mg/kg is 8 mg (maximum 10 mg), and starting 12 h ahead works better than a higher dose given late. A dose at or after extubation comes too late to prevent edema.', src: ['vt-peds2023', 'vt-anene1996', 'vt-dexanma2023'] },
+  { id: 'weaning-8', topic: 'weaning', stem: 'Day 3 of ventilation for severe pneumonia. The family has read that an early tracheostomy saves lives and asks for one. What does the evidence say?', choices: ['Early placement halves the pneumonia rate', 'Early placement lowers 30-day mortality', 'Late placement doubles the length of ICU stay', 'Early placement does not improve survival'], answer: 3, why: 'In TracMan 30-day deaths were 30.8% early and 31.5% late, and only 44.9% of the late group ever had the operation. Terragni saw pneumonia fall from 21% to 14%, short of significance, not a halving. ICU stay among TracMan survivors was the same.', src: ['vt-tracman2013', 'vt-terragni2010', 'vt-merola2024'] },
+  { id: 'weaning-9', topic: 'weaning', stem: 'A tracheostomized man breathes on his own by day. The cuff is inflated and he wants to talk. The nurse holds a speaking valve. What must happen first?', choices: ['A 24-hour capping trial', 'Deflating the tracheostomy cuff', 'Routine change of the tube', 'A normal endoscopic swallow test'], answer: 1, why: 'A speaking valve lets air in through the tube but not out, so exhaled air must pass the larynx. With the cuff up he cannot exhale. Check that the upper airway is open, then deflate. Capping belongs to decannulation, and the French consensus advises against routine tube changes and routine endoscopy.', src: ['vt-skr2026'] },
+];
+const fcWean: Flashcard[] = [
+  { id: 'fc-weaning-1', topic: 'weaning', front: 'Spontaneous breathing trial', back: '30-120 min on little or no support, to test whether the patient can breathe alone. First choice: pressure support 5-8 cm H2O for 30 min.' },
+  { id: 'fc-weaning-2', topic: 'weaning', front: 'Oxygenation needed to start an adult trial', back: 'SpO2 90% or more on FiO2 0.40 or less, or PaO2/FiO2 150 or more, with PEEP 8 or less.' },
+  { id: 'fc-weaning-3', topic: 'weaning', front: 'RSBI', back: 'Rate / tidal volume in liters. Above 105 predicts failure. Not needed to decide who gets a trial.' },
+  { id: 'fc-weaning-4', topic: 'weaning', front: 'Stop a trial when', back: 'Rate over 35, SpO2 under 90%, HR over 140 or up over 20%, systolic under 90 or over 180, arrhythmia, distress, drowsiness.' },
+  { id: 'fc-weaning-5', topic: 'weaning', front: 'BP up, then crackles and desaturation in a trial', back: 'Weaning-induced pulmonary edema. Remove fluid, treat the heart, repeat.' },
+  { id: 'fc-weaning-6', topic: 'weaning', front: 'Cuff leak test: cutoff and accuracy', back: 'Under 110 mL is the usual failure cutoff. Sensitivity 62%, specificity 87% for airway obstruction.' },
+  { id: 'fc-weaning-7', topic: 'weaning', front: 'Adult steroid after a failed leak test', back: 'Methylprednisolone 20 mg IV every 4 h for 4 doses from 12 h before; at the latest 4 h before. No repeat test.' },
+  { id: 'fc-weaning-8', topic: 'weaning', front: 'Support after extubation, ATS 2026', back: 'Low risk: HFNC. High risk: NIV. Both start at extubation.' },
+  { id: 'fc-weaning-9', topic: 'weaning', front: 'Prolonged weaning (WIND)', back: '7 days or more after the first separation attempt. Mortality 29%.' },
+  { id: 'fc-weaning-10', topic: 'weaning', front: 'ICU-acquired weakness', back: 'MRC sum score under 48 of 60. Under 36 is severe.' },
+  { id: 'fc-weaning-11', topic: 'weaning', front: 'TracMan in one line', back: 'Tracheostomy by day 4 or after day 10: same mortality, and only 44.9% of the late group needed one.' },
+  { id: 'fc-weaning-12', topic: 'weaning', front: 'Child at high risk of upper airway obstruction', back: 'Multiple or traumatic attempts, tube too large, leak pressure over 25 cm H2O. Dexamethasone at least 6 h before extubation.' },
+];
+const cWean: CaseFile[] = [
+  {
+    id: 'case-weaning-1', topic: 'weaning', title: 'Four mornings, one missed diagnosis', setting: 'ICU, day 7. A 71-year-old man with COPD and an ejection fraction of 35% was intubated for pneumonia. The infection has cleared. 82 kg, PBW 68 kg.',
+    steps: [
+      { prompt: 'Morning round. Is he ready to be tested?', data: [{ label: 'FiO2 / PEEP', value: '0.35 / 6' }, { label: 'SpO2', value: '94%' }, { label: 'Rate', value: '22 /min' }, { label: 'Norepinephrine', value: '0.05 mcg/kg/min' }, { label: 'RASS', value: '-1' }], choices: [
+        { text: 'No: he must be off all vasopressors for a full day', feedback: 'TIP-EX accepted up to 0.3 mcg/kg/min. ARDSNet asked for none, but he is on a trace.' },
+        { text: 'Yes: start a trial this morning', correct: true, feedback: 'He meets every item. In WEAN SAFE 22.4% waited 5 days or more after reaching this point.' },
+        { text: 'No: PEEP must reach 0 first', feedback: 'PEEP of 8 or less is enough.' },
+      ] },
+      { prompt: 'Which trial?', choices: [
+        { text: 'Pressure support 7 for 30 minutes', correct: true, feedback: 'Pressure support 5-8 is the CHEST/ATS choice. In high-risk patients like him it did as well as a T-piece.' },
+        { text: 'T-piece for 2 hours with FiO2 raised to 0.6', feedback: 'Longer and harder without benefit, and raising FiO2 for the trial is advised against.' },
+        { text: 'CPAP 10 for 4 hours, then a second gas', feedback: 'That is support, not a test, and far longer than needed.' },
+        { text: 'SIMV with the rate cut by 2 a day', feedback: 'Gradual rate reduction is not a test and delays extubation.' },
+      ] },
+      { prompt: 'Eighteen minutes in. This is the fourth morning it has gone this way. What do you do?', data: [{ label: 'BP', value: '192/98 (was 134/70)', flag: 'high' }, { label: 'HR', value: '122 (was 90)', flag: 'high' }, { label: 'Rate', value: '37 /min', flag: 'high' }, { label: 'SpO2', value: '88%', flag: 'low' }, { label: 'VT', value: '340 mL' }], choices: [
+        { text: 'Continue: only 12 minutes remain', feedback: 'Four stop criteria are met. Going on exhausts him.' },
+        { text: 'Give lorazepam and continue', feedback: 'Anxiety gives large breaths and a normal saturation. Sedation would also blunt his drive.' },
+        { text: 'Back to the ventilator now', correct: true, feedback: 'Rate over 35, SpO2 under 90%, systolic over 180 and heart rate up 36%.' },
+      ] },
+      { prompt: 'Why does he fail?', data: [{ label: 'Fluid balance', value: '+6.5 L', flag: 'high' }, { label: 'Lungs', value: 'new crackles' }, { label: 'End-tidal CO2', value: '37, unchanged' }], choices: [
+        { text: 'Weak diaphragm: volumes too small', feedback: '340 mL is 5 mL/kg and CO2 did not rise. Weakness gives shrinking breaths and rising CO2.' },
+        { text: 'Bronchospasm from his COPD', feedback: 'It would show wheeze and trapped gas, not hypertension with crackles.' },
+        { text: 'COPD end stage: refer for tracheostomy', feedback: 'A label, not a diagnosis. The fixable cause has not been treated.' },
+        { text: 'Left heart overload when support stops', correct: true, feedback: 'Venous return and afterload jump, the ventricle cannot cope, edema follows. COPD raises the odds 8.7-fold, structural heart disease 4.5-fold.' },
+      ] },
+      { prompt: 'After two days of diuresis (-4 L) he passes easily. PaCO2 at the end is 48 mmHg. Extubate to what?', data: [{ label: 'Rate / VT', value: '23 / 420 mL' }, { label: 'BP', value: '142/76 mmHg' }, { label: 'Cough', value: 'strong' }], choices: [
+        { text: 'Simple mask oxygen, NIV on standby', feedback: 'He has four risk factors. NIV used as a rescue comes too late.' },
+        { text: 'NIV, with high-flow oxygen in the breaks', correct: true, feedback: 'At least 12 h a day for 48 h. It also unloads his left ventricle.' },
+        { text: 'High-flow oxygen alone for 24 hours', feedback: 'The low-risk choice. In HIGH-WEAN, HFNC alone meant 18.2% reintubation against 11.8%.' },
+      ] },
+    ],
+    takeaway: 'A trial that fails the same way each day is a diagnosis nobody has made. Blood pressure up plus crackles means the heart.', src: ['vt-tipexprot', 'vt-chest2017', 'vt-liu2016', 'vt-highwean2019', 'vt-weansafe2023', 'vt-aarc2024'],
+  },
+  {
+    id: 'case-weaning-2', topic: 'weaning', title: 'The three-year-old with a tight tube', setting: 'PICU. A 3-year-old boy, 14 kg, was intubated 4 days ago for pneumonia after four attempts, with a cuffed 5.0 mm tube that was large for him. He is improving.',
+    steps: [
+      { prompt: 'Is he ready for a breathing trial?', data: [{ label: 'FiO2', value: '0.35' }, { label: 'SpO2', value: '97%' }, { label: 'PEEP / peak', value: '6 / 18 cm H2O' }, { label: 'Cough', value: 'present' }], choices: [
+        { text: 'Not yet: wait until sedation has been off for a day', feedback: 'He needs drive and a cough, not a full day without sedation.' },
+        { text: 'Not yet: FiO2 must be 0.21 first', feedback: 'SANDWICH screened at 0.45 or less.' },
+        { text: 'Yes: he meets the pediatric screen', correct: true, feedback: 'FiO2 0.45 or less, SpO2 95% or more, PEEP 8 or less, peak 22 or less, cough present.' },
+      ] },
+      { prompt: 'How do you test him? His lungs are at standard risk.', choices: [
+        { text: 'Pressure support or CPAP for 30 minutes', correct: true, feedback: 'The 2023 pediatric guideline allows either at standard risk. High-risk children get CPAP alone for 60-120 min.' },
+        { text: 'T-piece for 2 hours through the 5.0 mm tube', feedback: 'Not the pediatric recommendation.' },
+        { text: 'No test: adult criteria do not apply to children', feedback: 'The guideline recommends a protocolized readiness bundle that includes an SBT.' },
+      ] },
+      { prompt: 'Result at 30 minutes. Pass or fail?', data: [{ label: 'Rate', value: '32 /min' }, { label: 'Exhaled VT', value: '88 mL (6.3 mL/kg)' }, { label: 'SpO2', value: '96%' }], choices: [
+        { text: 'Fail: a rate of 32 is tachypnea', feedback: 'For 2-5 years the accepted range was 15-40.' },
+        { text: 'Pass: volume, rate and SpO2 are in range', correct: true, feedback: 'At least 5 mL/kg, SpO2 95% or more, rate within 15-40.' },
+        { text: 'Fail: he needs 8 mL/kg or more', feedback: 'The threshold was 5 mL/kg.' },
+      ] },
+      { prompt: 'With the cuff down, air leaks only at 34 cm H2O. What does that change?', choices: [
+        { text: 'Nothing: any leak means the airway is open', feedback: 'A leak pressure above 25 cm H2O is a high-risk feature, and he has two more: four attempts and a large tube.' },
+        { text: 'Cancel extubation until a leak appears at 20', feedback: 'The tube is part of the problem. Waiting keeps it in place.' },
+        { text: 'Call for a tracheostomy tomorrow', feedback: 'He has not failed anything yet.' },
+        { text: 'Treat for airway edema before extubation', correct: true, feedback: 'The guideline suggests dexamethasone at least 6 h before in children at high risk of upper airway obstruction.' },
+      ] },
+      { prompt: 'Write the order. Extubation is planned for tomorrow at 9:00.', choices: [
+        { text: 'Dexamethasone 7 mg IV at 21:00 tonight, then every 6 h', correct: true, feedback: '0.5 mg/kg = 7 mg, under the 10 mg maximum. Twelve hours ahead beats a larger late dose.' },
+        { text: 'Dexamethasone 7 mg IV at 8:45 tomorrow morning', feedback: 'Right dose, wrong time: too late to shrink the edema.' },
+        { text: 'Dexamethasone 1 mg IV at 21:00, single dose', feedback: 'About 0.07 mg/kg, far below the doses studied (0.25-0.5 mg/kg).' },
+      ] },
+      { prompt: 'He is extubated at 9:00 and does well at first. At 10:30 he has stridor at rest, retractions and is getting drowsy.', data: [{ label: 'SpO2', value: '89% on high flow', flag: 'low' }, { label: 'Rate', value: '52 /min', flag: 'high' }], choices: [
+        { text: 'Another dose of steroid and recheck in 2 hours', feedback: 'Steroid takes hours. Drowsiness means he is tiring now.' },
+        { text: 'Sedate him so that he accepts the cannula', feedback: 'Sedation removes the drive that keeps him alive.' },
+        { text: 'Reintubate with a smaller tube, experts present', correct: true, feedback: 'Obstruction with fatigue is reintubation without delay. He had four attempts last time, so prepare for a difficult airway and pick a smaller tube.' },
+      ] },
+    ],
+    takeaway: 'In children the lungs may be ready while the larynx is not. Look for risk, start dexamethasone the evening before, and never delay reintubation.', src: ['vt-peds2023', 'vt-sandwich2021', 'vt-ert2017', 'vt-anene1996', 'vt-dexanma2023', 'vt-pluijms2015'],
+  },
+];
+
 export const DOMAIN: Domain = {
   sources,
-  topics: [tBasics],
-  questions: [...qBasics],
-  flashcards: [...fcBasics],
-  cases: [...cBasics],
+  topics: [tBasics, tTrouble, tWean],
+  questions: [...qBasics, ...qTrouble, ...qWean],
+  flashcards: [...fcBasics, ...fcTrouble, ...fcWean],
+  cases: [...cBasics, ...cTrouble, ...cWean],
   notConfirmed: [
     'Starting ventilator rates by age for children come from a secondary reference (WikEM normal ranges); no guideline table of starting rates was found, and PEMVECC gives none.',
+    'The ATS 2026 guideline on noninvasive respiratory support and the 2026 Saudi ventilation guideline were read as abstracts only.',
+    'PROMIZING (2025) results and both 2016 Hernandez trials of high-flow oxygen after extubation were read through summaries or an editorial, not the trial papers.',
+    'The RSBI cutoff of 105 was confirmed in the AARC 2024 guideline; the abstract of the 1991 Yang and Tobin paper does not print it.',
+    'Fixes for asynchrony (which knob for which fault) come from reviews and small physiology studies; the 2026 SYNAPsE consensus names the seven types but does not endorse treatments.',
+    'The lung pulse sign in the crash drill (it separates an unventilated lung from a pneumothorax) was not opened in a primary text for this domain.',
   ],
 };
