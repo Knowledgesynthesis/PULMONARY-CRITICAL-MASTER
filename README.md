@@ -7,7 +7,7 @@ Interactive pulmonary and critical care medicine for students, residents and cli
 ## What is inside
 - 31 topics in 10 pillars: gas exchange (respiratory failure, blood gases, oxygen, high flow and NIV), ventilator (basics and waveforms, alarms and asynchrony, liberation), ARDS and ECMO, asthma and COPD attacks, lung infection (community, hospital and ventilator pneumonia, respiratory viruses, TB infection and disease, NTM and fungi), pulmonary vascular (PE diagnosis, pulmonary hypertension), pleura and bleeding (effusion, pneumothorax, hemoptysis), sleep and hypoventilation, shock and ICU care (shock, sepsis, the daily bundle) and children (bronchiolitis, the upper airway, pediatric ARDS, newborn lung disease).
 - 118 interactive tools, among them a six-step blood gas engine with an acid-base map, a V/Q lab, a running ventilator with pressure, flow and volume traces, an asynchrony lab, the ARDSNet protocol, an ECMO circuit, a PE workup that compares every rule, a right heart catheter reader, TB regimens on a timeline, a lung ultrasound lab, a three-chamber chest drain, Guyton curves, SOFA-2 and Phoenix scores, and newborn chest films.
-- 276 board-style questions, 62 branching cases, 378 flashcards and a formulas page.
+- 274 board-style questions, 62 branching cases, 375 flashcards and a formulas page.
 - Every fact links to its source; the Sources page lists what was read only as an abstract or summary.
 
 ## Your own notes
