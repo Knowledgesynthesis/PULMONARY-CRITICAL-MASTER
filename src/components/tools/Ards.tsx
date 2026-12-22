@@ -345,7 +345,7 @@ const EDEMA: SortItem[] = [
   { text: 'Lung ultrasound: patchy B-lines with spared areas, ragged pleural line, less sliding', bucket: 'ards', why: 'Inflammation is patchy and involves the pleura. In one key series reduced sliding was seen in every ARDS case and no cardiogenic case.' },
   { text: 'Lung ultrasound: even B-lines on both sides, smooth pleural line, normal sliding', bucket: 'cardio', why: 'Hydrostatic fluid spreads evenly and leaves the pleural surface normal.' },
   { text: 'Edema fluid to plasma protein ratio 0.82', bucket: 'ards', why: 'Over 0.65 means protein leaked through a damaged barrier (sensitivity and specificity about 81%).' },
-  { text: 'BNP 1,450 pg/mL with an LVEF of 25%', bucket: 'cardio', why: 'A BNP over 500 pg/mL favours a cardiac cause, and the echo gives you the mechanism.' },
+  { text: 'BNP 1,450 pg/mL with an LVEF of 25%', bucket: 'cardio', why: 'A BNP over 500 pg/mL favors a cardiac cause, and the echo gives you the mechanism.' },
   { text: 'BNP 60 pg/mL, normal LV function', bucket: 'ards', why: 'BNP under 100 pg/mL was 95% specific for ARDS, but only 27% sensitive: a higher value does not exclude it.' },
   { text: 'CT: ground glass around the hila and upper lobes, big right effusion', bucket: 'cardio', why: 'Central or upper-lobe ground glass was 90 to 95% specific for cardiogenic edema.' },
   { text: 'PaO2/FiO2 of 140', bucket: 'none', why: 'Both can cause any degree of hypoxemia. The ratio grades severity; it does not name the cause.' },
@@ -357,7 +357,7 @@ const EDEMA: SortItem[] = [
 ];
 function EdemaSorter() {
   return <Sorter id="edema-sorter" title="Leaky wall or high pressure?" sub="Sort each finding. No single test settles it; the pattern does." src={['ar-edema', 'ar-nrdp']}
-    buckets={[{ id: 'ards', label: 'Favours ARDS', hue: 265, hint: 'permeability' }, { id: 'cardio', label: 'Favours cardiogenic', hue: 0, hint: 'hydrostatic' }, { id: 'none', label: 'Does not separate', hue: 210, hint: 'seen in both' }]} items={EDEMA} />;
+    buckets={[{ id: 'ards', label: 'Favors ARDS', hue: 265, hint: 'permeability' }, { id: 'cardio', label: 'Favors cardiogenic', hue: 0, hint: 'hydrostatic' }, { id: 'none', label: 'Does not separate', hue: 210, hint: 'seen in both' }]} items={EDEMA} />;
 }
 
 /* ───────────── one gas, five indices */
@@ -974,7 +974,7 @@ function EcmoCircuit() {
   const dis = v.distend;
   const L = 572; const mixAt = A.clamp(v.mix, 0, 1);
   return (
-    <Frame id="ecmo-circuit" title="The living ECMO circuit" sub="Colour shows oxygen saturation. Move a slider and follow the blood." src={['ar-schmidt', 'ar-elsovv', 'ar-elsova', 'ar-cavayas']}>
+    <Frame id="ecmo-circuit" title="The living ECMO circuit" sub="Color shows oxygen saturation. Move a slider and follow the blood." src={['ar-schmidt', 'ar-elsovv', 'ar-elsova', 'ar-cavayas']}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-[220px] flex-1 sm:max-w-sm"><Segmented label="Circuit" value={mode} onChange={setMode} options={[{ v: 'vv', l: 'VV: lungs' }, { v: 'va', l: 'VA: heart and lungs' }]} /></div>
         <PlayButton playing={playing} label="blood flow" onToggle={() => setPlaying(!playing)} />

@@ -282,17 +282,6 @@ export function respState(i: VitalsIn): { state: RespState; why: string[] } {
   return d.length ? { state: 'distress', why: d } : { state: 'normal', why: ['Rate, effort, air entry and alertness fit the age'] };
 }
 
-/* Tube size and depth */
-export const cuffedTube = (ageY: number) => Math.round((3.5 + clamp(ageY, 1, 14) / 4) * 2) / 2;
-export const uncuffedTube = (ageY: number) => Math.round((4 + clamp(ageY, 1, 14) / 4) * 2) / 2;
-/** Newborn tube: size by weight, depth at the lip by the NRP-style weight table (MSD Manual). */
-export function neoTube(weightKg: number) {
-  const w = clamp(weightKg, 0.4, 5);
-  const size = w < 1 ? 2.5 : w <= 2 ? 3 : 3.5;
-  const T: [number, number][] = [[0.65, 5.5], [0.85, 6], [1.05, 6.5], [1.45, 7], [1.85, 7.5], [2.45, 8], [3.15, 8.5], [99, 9]];
-  return { size, depth: (T.find(([k]) => w <= k) ?? T[T.length - 1])[1], rule6: r1(w + 6) };
-}
-
 /* Ventilator model: one compartment, volume control with square flow, passive exhalation */
 export type LungType = 'normal' | 'pards' | 'obstructive';
 /** Model constants per kg: compliance mL/cm H2O/kg and expiratory time constant (s). Illustrative, not patient data. */
@@ -474,7 +463,6 @@ export const TESTS: SelfTest[] = [
   ['Bronchiolitis: apnea goes to PICU', PL[bronch({ ...bEx, apnea: true }).place], 3, 0],
   ['Bronchiolitis: feeding 40% goes to ward', PL[bronch({ ...bEx, feedPct: 40 }).place], 1, 0],
   ['Hypotension at 4 y = 78 mmHg', hypotension(4), 78, 0],
-  ['Cuffed tube at 4 y = 4.5', cuffedTube(4), 4.5, 0],
   ['PARDS: OI 16 is severe', pards({ support: 'imv', map: 16, fio2: 0.6, useAbg: true, pao2: 60, spo2: 90, ageY: 3, flow: 0, weightKg: 14 }).cat === 'severe' ? 1 : 0, 1, 0],
   ['PARDS: HFNC S/F 180 is possible PARDS', pards({ support: 'nasal', map: 0, fio2: 0.5, useAbg: false, pao2: 60, spo2: 90, ageY: 3, flow: 28, weightKg: 14 }).cat === 'possible' ? 1 : 0, 1, 0],
   ['Vent: PARDS 6 mL/kg at 0.45 mL/cm H2O/kg = 13.3 driving pressure', ventMech('pards', { vtKg: 6, rate: 30, ti: 0.7, peep: 8 }).dp, 13.3, 0.05],
@@ -486,6 +474,4 @@ export const TESTS: SelfTest[] = [
   ['CCHD 99/95 repeats (4-point gap)', CC[cchd(99, 95, 1).result], 1, 0],
   ['CCHD 94/96 on second screen fails', CC[cchd(94, 96, 2).result], 2, 0],
   ['Stridor: bark, hoarse, low fever, days, toddler ranks croup first', stridorRank(sEx)[0].id === 'croup' ? 1 : 0, 1, 0],
-  ['Newborn tube 1.2 kg: 3.0 mm', neoTube(1.2).size, 3, 0],
-  ['Newborn tube depth 1.2 kg: 7 cm', neoTube(1.2).depth, 7, 0],
 ];

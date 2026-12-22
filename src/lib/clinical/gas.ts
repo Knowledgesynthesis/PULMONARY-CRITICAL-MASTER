@@ -405,7 +405,7 @@ export function deliver(i: DevIn) {
 export const rox = (spo2: number, fio2: number, rr: number) => spo2 / Math.max(0.21, fio2) / Math.max(1, rr);
 export const ROX_FAIL: Record<2 | 6 | 12, number> = { 2: 2.85, 6: 3.47, 12: 3.85 };
 export const ROX_OK = 4.88;
-export function roxBand(v: number, h: 2 | 6 | 12): 'ok' | 'grey' | 'fail' { return v >= ROX_OK ? 'ok' : v < ROX_FAIL[h] ? 'fail' : 'grey'; }
+export function roxBand(v: number, h: 2 | 6 | 12): 'ok' | 'gray' | 'fail' { return v >= ROX_OK ? 'ok' : v < ROX_FAIL[h] ? 'fail' : 'gray'; }
 
 export interface HacorIn { hr: number; pH: number; gcs: number; pf: number; rr: number }
 export function hacor(i: HacorIn) {

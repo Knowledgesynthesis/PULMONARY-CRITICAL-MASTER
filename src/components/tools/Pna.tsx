@@ -676,7 +676,7 @@ function HapvapRegimen() {
             <Lamp on={r.mrsa} title={r.mrsa ? 'Cover MRSA' : 'No MRSA cover'} why={r.mrsaWhy} off="No rule fires. The beta-lactam covers MSSA." />
             <Lamp on={r.two} title={r.two ? 'Two gram-negative drugs' : 'One gram-negative drug'} why={r.twoWhy} off="No rule fires. One antipseudomonal is enough." />
           </div>
-          {r.grey && <p className="text-xs text-muted-foreground">The guideline gives 10 to 20% as a range for VAP: units choose their own cut-off inside it. Europe uses 25%.</p>}
+          {r.gray && <p className="text-xs text-muted-foreground">The guideline gives 10 to 20% as a range for VAP: units choose their own cut-off inside it. Europe uses 25%.</p>}
           <Panel title={`Start now: ${r.drugs.length} drug${r.drugs.length === 1 ? '' : 's'}`}>
             <ul className="space-y-2">{r.drugs.map((d) => <li key={d.key} className="rounded-lg bg-muted/60 p-2.5 text-sm"><div className="font-semibold">{d.name}</div><div className="tabular-nums">{d.dose}</div><div className="mt-0.5 text-xs text-muted-foreground">{d.why}</div></li>)}</ul>
             <p className="mt-2 text-xs text-muted-foreground">Sample first. Review on day 2 to 3. Plan 7 days in all.</p>

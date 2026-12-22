@@ -107,9 +107,9 @@ const PRE: Record<PreId, { l: string; a: Omit<O.Attack, 'age'> }> = {
 };
 const NEXT: { title: string; body: string }[] = [
   { title: 'Treat, recheck, send home with a better plan', body: 'Salbutamol 4 puffs by spacer, one at a time (or budesonide-formoterol 160/4.5, 2 puffs, from 6 years). No oxygen at SpO2 92% or more. Fix the preventer before discharge.' },
-  { title: 'Treat for an hour, then measure again', body: 'Salbutamol 4-6 puffs or 2.5 mg nebulised, up to 3 times 20-30 min apart; add ipratropium; oral steroid now. Oxygen only below 92%, to 92-95%.' },
-  { title: 'Transfer or resuscitation bay now', body: 'Salbutamol 6-10 puffs or 5 mg nebulised every 20-30 min with ipratropium; systemic steroid; oxygen to 92-95%. IV magnesium if the first round fails.' },
-  { title: 'Call intensive care while you treat', body: 'Everything in the severe column at once, IV magnesium, and an airway-skilled team at the bedside. Drowsiness, cyanosis or a silent chest does not wait for the second nebuliser.' },
+  { title: 'Treat for an hour, then measure again', body: 'Salbutamol 4-6 puffs or 2.5 mg nebulized, up to 3 times 20-30 min apart; add ipratropium; oral steroid now. Oxygen only below 92%, to 92-95%.' },
+  { title: 'Transfer or resuscitation bay now', body: 'Salbutamol 6-10 puffs or 5 mg nebulized every 20-30 min with ipratropium; systemic steroid; oxygen to 92-95%. IV magnesium if the first round fails.' },
+  { title: 'Call intensive care while you treat', body: 'Everything in the severe column at once, IV magnesium, and an airway-skilled team at the bedside. Drowsiness, cyanosis or a silent chest does not wait for the second nebulizer.' },
 ];
 const SPEECH = [['I started wheezing after', 'football practice today.'], ['started... after football...', ''], ['can\'t...', '']];
 
@@ -260,8 +260,8 @@ const RX: { k: O.Rx; l: string }[] = [{ k: 'o2', l: 'Oxygen to 92-95%' }, { k: '
 const rxDose = (k: O.Rx, c: ClockCase, sev: boolean): string => {
   switch (k) {
     case 'o2': return 'Titrate; not needed at 92% or more';
-    case 'saba': return c.adult ? (sev ? '6-10 puffs by spacer or 5 mg nebulised' : '4-6 puffs by spacer or 2.5 mg nebulised') : `${c.kg < 20 ? 5 : 10} puffs by spacer or ${n1(O.salbNeb(c.kg))} mg nebulised (0.15 mg/kg, 2.5-5 mg)`;
-    case 'ipra': return `${O.ipraDose(c.kg)} mg nebulised, or 4 puffs of 20 mcg; first hour only, up to 3 doses`;
+    case 'saba': return c.adult ? (sev ? '6-10 puffs by spacer or 5 mg nebulized' : '4-6 puffs by spacer or 2.5 mg nebulized') : `${c.kg < 20 ? 5 : 10} puffs by spacer or ${n1(O.salbNeb(c.kg))} mg nebulized (0.15 mg/kg, 2.5-5 mg)`;
+    case 'ipra': return `${O.ipraDose(c.kg)} mg nebulized, or 4 puffs of 20 mcg; first hour only, up to 3 doses`;
     case 'steroid': return c.adult ? 'Prednisolone 40-50 mg by mouth' : `Prednisolone ${O.predDose(c.kg, false, 1)}-${O.predDose(c.kg, false, 2)} mg (1-2 mg/kg, max 40), or dexamethasone ${n1(O.dexDose(c.kg))} mg (0.6 mg/kg, max 16)`;
     case 'mg': return c.adult ? '2 g over 20 min (BTS 1.2-2 g)' : `${O.mgDose(c.kg, false)} mg (50 mg/kg, max 2 g) over 20 min`;
     case 'abx': return 'Only for a proven or likely bacterial infection';
@@ -746,11 +746,11 @@ function OxygenCo2() {
           </Verdict>
         </div>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{OP[pre].note} In Aubier's acute patients ventilation fell 18% at first and was back to 93% by 15 min, and explained 4.9 of the 23 mmHg. The path between the measured points, and the split in the stable patient, are modelled.</p>
+      <p className="mt-2 text-xs text-muted-foreground">{OP[pre].note} In Aubier's acute patients ventilation fell 18% at first and was back to 93% by 15 min, and explained 4.9 of the 23 mmHg. The path between the measured points, and the split in the stable patient, are modeled.</p>
       <div className="mt-4 rounded-xl border p-3">
         <div className="font-semibold">Does it matter? Deaths per 100 people with confirmed COPD, before and in hospital (Austin 2010)</div>
         <div className="mt-2 grid gap-4 sm:grid-cols-2"><People n={100} dead={9} color={RED} label="8-10 L/min by non-rebreather: 9 (11 of 117)" /><People n={100} dead={2} color={GREEN} label="Nasal prongs to 88-92%: 2 (2 of 97)" /></div>
-        <p className="mt-2 text-sm">Relative risk 0.22 (95% CI 0.05 to 0.91); one death for every 14 given high-flow oxygen. Nebulisers ran on air in the titrated arm. Limits: few deaths, and many patients got the wrong arm's oxygen.</p>
+        <p className="mt-2 text-sm">Relative risk 0.22 (95% CI 0.05 to 0.91); one death for every 14 given high-flow oxygen. Nebulizers ran on air in the titrated arm. Limits: few deaths, and many patients got the wrong arm's oxygen.</p>
       </div>
     </Frame>
   );
@@ -770,7 +770,7 @@ const ACT: Record<O.NivAct, { t: string; tone: Tone; next: string }> = {
   medical: { t: 'Medical treatment first, gas again within the hour', tone: 'info', next: 'Prepare the mask and the bed now so that NIV starts without delay.' },
   niv: { t: 'Start NIV', tone: 'warn', next: 'IPAP 15, EPAP 3-5 cm H2O; raise IPAP to 20-30 within 10-30 min as tolerated; SpO2 88-92%; gas at 1 h.' },
   nivicu: { t: 'Start NIV where intubation is immediate', tone: 'warn', next: 'High-dependency or intensive care. Agree the escalation plan before the mask goes on, and repeat the gas at 1 h.' },
-  continue: { t: 'Working: continue NIV', tone: 'ok', next: 'Maximise hours in the first day; short breaks for drugs, food and physiotherapy.' },
+  continue: { t: 'Working: continue NIV', tone: 'ok', next: 'Maximize hours in the first day; short breaks for drugs, food and physiotherapy.' },
   adjust: { t: 'Not enough: adjust and recheck', tone: 'warn', next: 'Mask leak, IPAP, rate, trigger, SpO2 target, secretions. Set a time for the next gas and stick to it.' },
   intubate: { t: 'Invasive ventilation', tone: 'stop', next: 'Call the airway team, unless an agreed ceiling of care says NIV only. Then ventilate as an obstructed lung: rate 10-15, I:E 1:3 or longer, pH 7.20-7.25 is acceptable.' },
   drain: { t: 'Drain the chest first', tone: 'stop', next: 'Chest drain, then NIV if acidosis persists.' },
@@ -858,8 +858,8 @@ type Grp = 'bd' | 'ster' | 'abx' | 'o2' | 'vte' | 'abg';
 interface Opt { k: string; l: string; g: (p: (typeof OPATS)[OPat]) => { ok: 'yes' | 'part' | 'no'; why: string } }
 const ORD: { k: Grp; l: string; opts: Opt[] }[] = [
   { k: 'bd', l: 'Bronchodilator', opts: [
-    { k: 'both', l: 'Salbutamol + ipratropium, nebuliser driven by air', g: () => ({ ok: 'yes', why: 'Short-acting beta-agonist with or without ipratropium (0.25-0.5 mg every 4-6 h) comes first. Drive the nebuliser with air, as in the Austin trial, and leave nasal oxygen on.' }) },
-    { k: 'o2neb', l: 'Salbutamol nebulised with 8 L/min oxygen', g: () => ({ ok: 'no', why: 'Right drug, wrong gas: each nebuliser becomes 10 minutes of uncontrolled oxygen.' }) },
+    { k: 'both', l: 'Salbutamol + ipratropium, nebulizer driven by air', g: () => ({ ok: 'yes', why: 'Short-acting beta-agonist with or without ipratropium (0.25-0.5 mg every 4-6 h) comes first. Drive the nebulizer with air, as in the Austin trial, and leave nasal oxygen on.' }) },
+    { k: 'o2neb', l: 'Salbutamol nebulized with 8 L/min oxygen', g: () => ({ ok: 'no', why: 'Right drug, wrong gas: each nebulizer becomes 10 minutes of uncontrolled oxygen.' }) },
     { k: 'theo', l: 'IV aminophylline', g: () => ({ ok: 'no', why: 'GOLD 2026 recommends against methylxanthines: side effects without clear benefit.' }) },
   ] },
   { k: 'ster', l: 'Steroid', opts: [
@@ -890,7 +890,7 @@ const DC: { k: string; l: string; why: string }[] = [
   { k: 'laba', l: 'Long-acting bronchodilators started before discharge', why: 'GOLD: as soon as possible. Add an inhaled steroid if eosinophils are raised.' },
   { k: 'tech', l: 'Inhaler technique watched, not asked about', why: 'A drug that lands on the tongue treats nothing.' },
   { k: 'stop', l: 'Stop dates on the steroid and antibiotic', why: 'Both end at day 5.' },
-  { k: 'smoke', l: 'Smoking cessation drug and support', why: 'Varenicline or combined nicotine replacement plus behavioural support.' },
+  { k: 'smoke', l: 'Smoking cessation drug and support', why: 'Varenicline or combined nicotine replacement plus behavioral support.' },
   { k: 'rehab', l: 'Pulmonary rehabilitation booked within 3 weeks', why: 'After an exacerbation it more than halves the odds of readmission (Cochrane OR 0.44).' },
   { k: 'fu1', l: 'Visit at 1-4 weeks', why: 'Recovery, technique, comorbidity, and whether treatment should step up.' },
   { k: 'fu2', l: 'Visit at 12-16 weeks', why: 'Spirometry, SpO2 and a gas: long-term oxygen started in hospital is judged here.' },

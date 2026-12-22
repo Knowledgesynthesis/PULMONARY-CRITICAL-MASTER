@@ -91,7 +91,7 @@ const tRespFailure: Topic = {
     },
     {
       title: 'The alveolar gas equation',
-      body: 'PAO2 = FiO2 x (Patm - 47) - PaCO2/R. Water vapour takes 47 mmHg at 37 C; R (the respiratory quotient) is about 0.8.\nOn room air at sea level with PaCO2 40: 0.21 x 713 - 50 = 100 mmHg. Every 1 mmHg of extra PaCO2 costs about 1.25 mmHg of alveolar oxygen.',
+      body: 'PAO2 = FiO2 x (Patm - 47) - PaCO2/R. Water vapor takes 47 mmHg at 37 C; R (the respiratory quotient) is about 0.8.\nOn room air at sea level with PaCO2 40: 0.21 x 713 - 50 = 100 mmHg. Every 1 mmHg of extra PaCO2 costs about 1.25 mmHg of alveolar oxygen.',
       src: ['gx-sarkar2017'],
     },
     {
@@ -126,7 +126,7 @@ const tRespFailure: Topic = {
     },
     {
       title: 'What pulse oximetry cannot see',
-      body: '- Carboxyhemoglobin reads as oxyhemoglobin, so SpO2 looks normal in carbon monoxide poisoning: use co-oximetry and a reservoir mask at 15 L/min whatever the oximeter shows.\n- Methemoglobin pulls the reading towards 85% in either direction. Treat if symptomatic or above 30%: methylene blue 1-2 mg/kg IV over 5 min, repeatable once; avoid it in G6PD deficiency.\n- Skin pigmentation: an SaO2 below 88% while SpO2 reads 92-96% was found in 11.7% of readings in Black patients against 3.6% in White patients at one centre, and 17.0% against 6.2% across 178 ICUs.',
+      body: '- Carboxyhemoglobin reads as oxyhemoglobin, so SpO2 looks normal in carbon monoxide poisoning: use co-oximetry and a reservoir mask at 15 L/min whatever the oximeter shows.\n- Methemoglobin pulls the reading toward 85% in either direction. Treat if symptomatic or above 30%: methylene blue 1-2 mg/kg IV over 5 min, repeatable once; avoid it in G6PD deficiency.\n- Skin pigmentation: an SaO2 below 88% while SpO2 reads 92-96% was found in 11.7% of readings in Black patients against 3.6% in White patients at one center, and 17.0% against 6.2% across 178 ICUs.',
       src: ['gx-bts2017', 'gx-methb', 'gx-sjoding2020'],
     },
     {
@@ -184,7 +184,7 @@ const tAbg: Topic = {
   oneLiner: 'Six steps, three compensation rules and two gaps turn any gas into a named diagnosis.',
   bigIdeas: [
     'Read every gas the same way, in the same order: oxygenation, then pH, then the primary disorder, then compensation, then the gaps, then the cause.',
-    'pH, PaCO2 and HCO3 are tied by one equation, so a gas that breaks it was mislabelled, clotted or air-contaminated before it tells you anything clinical.',
+    'pH, PaCO2 and HCO3 are tied by one equation, so a gas that breaks it was mislabeled, clotted or air-contaminated before it tells you anything clinical.',
     'Compensation is predicted, not assumed: if the measured value sits outside the predicted band, a second disorder is present.',
     'An anion gap is only high relative to the right baseline: correct it for albumin, since each 1 g/dL below 4 hides 2.5 mmol/L of gap.',
     'The delta ratio finds the disorder that the pH hides, because bicarbonate that did not fall as far as the gap rose means an alkalosis sitting underneath.',
@@ -204,7 +204,7 @@ const tAbg: Topic = {
     },
     {
       title: 'Internal consistency check',
-      body: '[H+] in nmol/L = 10^(9 - pH); HCO3 = 24 x PaCO2 / [H+]. The calculated HCO3 should sit within about 2 mmol/L of the reported value, since the analyser measures pH and PaCO2 and calculates HCO3 from the same equation.\nExample: pH 7.28 with PaCO2 68 gives [H+] 52.5 nmol/L and HCO3 31 mmol/L, not 28. A reported 28 would mean the gas and the chemistry do not come from the same blood.',
+      body: '[H+] in nmol/L = 10^(9 - pH); HCO3 = 24 x PaCO2 / [H+]. The calculated HCO3 should sit within about 2 mmol/L of the reported value, since the analyzer measures pH and PaCO2 and calculates HCO3 from the same equation.\nExample: pH 7.28 with PaCO2 68 gives [H+] 52.5 nmol/L and HCO3 31 mmol/L, not 28. A reported 28 would mean the gas and the chemistry do not come from the same blood.',
       src: ['gx-kid2022'],
     },
     {
@@ -242,7 +242,7 @@ const tAbg: Topic = {
     },
     {
       title: 'Base excess',
-      body: 'The strong acid or base needed to return 1 L of fully oxygenated blood to pH 7.40 at PaCO2 40 mmHg and 37 C; standard base excess uses a standardised hemoglobin for extracellular fluid. Reference about -3 to +3 mmol/L.\nIt is unchanged by an acute respiratory disorder, so a negative base excess with a low PaCO2 means a real metabolic acidosis, and a positive base excess with a high PaCO2 means renal compensation has had days to work.',
+      body: 'The strong acid or base needed to return 1 L of fully oxygenated blood to pH 7.40 at PaCO2 40 mmHg and 37 C; standard base excess uses a standardized hemoglobin for extracellular fluid. Reference about -3 to +3 mmol/L.\nIt is unchanged by an acute respiratory disorder, so a negative base excess with a low PaCO2 means a real metabolic acidosis, and a positive base excess with a high PaCO2 means renal compensation has had days to work.',
       src: ['gx-be'],
     },
     {
@@ -262,7 +262,7 @@ const tAbg: Topic = {
     },
     {
       title: 'Sampling errors that fake a disorder',
-      body: '- Air bubbles: PO2 drifts towards room air (150 mmHg) and is the value most distorted. Expel them at once.\n- Delay: in plastic syringes with little air, results held at room temperature for about 1 hour. Lactate and PCO2 were the first to drift.\n- Ice: no longer recommended for plastic syringes. Cold lets oxygen in through the wall and raised PO2 from 30 minutes on.\n- Vein instead of artery: a "PaO2" of 40 mmHg with a saturation of 75%, while the oximeter reads 95%, is venous blood until proven otherwise.',
+      body: '- Air bubbles: PO2 drifts toward room air (150 mmHg) and is the value most distorted. Expel them at once.\n- Delay: in plastic syringes with little air, results held at room temperature for about 1 hour. Lactate and PCO2 were the first to drift.\n- Ice: no longer recommended for plastic syringes. Cold lets oxygen in through the wall and raised PO2 from 30 minutes on.\n- Vein instead of artery: a "PaO2" of 40 mmHg with a saturation of 75%, while the oximeter reads 95%, is venous blood until proven otherwise.',
       src: ['gx-preanalytic2022', 'gx-breathe2015'],
       updated: 'Icing dropped',
     },
@@ -274,7 +274,7 @@ const tAbg: Topic = {
     },
   ],
   traps: [
-    'Accepting the analyser HCO3 without the consistency check: a gas that fails Henderson-Hasselbalch is a laboratory problem, not a triple disorder.',
+    'Accepting the analyzer HCO3 without the consistency check: a gas that fails Henderson-Hasselbalch is a laboratory problem, not a triple disorder.',
     'Calling a compensated acidosis "fully compensated" when the pH has crossed 7.40: overcorrection does not happen, so the second disorder is real.',
     'Reading the anion gap against 12 when the laboratory reference range is 3-9, or against an unmeasured albumin of 2 g/dL.',
     'Using a venous PCO2 as a PaCO2. It screens, it does not measure, and the prediction interval is over 13 mmHg wide.',
@@ -339,7 +339,7 @@ const tOxygen: Topic = {
     },
     {
       title: 'ATS 2026 noninvasive respiratory support',
-      body: '- De novo acute hypoxemic failure: HFNC over conventional oxygen (strong, moderate certainty; intubation RR 0.76, 0.64-0.89). NIV or CPAP by facemask or helmet over conventional oxygen (conditional, low). No recommendation between HFNC and NIV or CPAP.\n- Acute hypercapnic failure: facemask NIV over conventional oxygen (strong, moderate; mortality RR 0.47, 0.34-0.65). HFNC only as an alternative in milder disease with mild acidemia, for example pH above 7.25, and only where monitoring and prompt escalation to NIV exist, because about a third of such patients need NIV.\n- Preoxygenation before intubation: HFNC or facemask NIV over conventional oxygen (strong, moderate); neither is preferred.\n- After extubation in ICU: HFNC or facemask NIV over conventional oxygen (conditional, moderate); where the risk of extubation failure is high, facemask NIV over both (age over 65, obesity, hypercapnia, ventilation for 7 days or more, severe illness).',
+      body: '- De novo acute hypoxemic failure: HFNC over conventional oxygen (strong, moderate certainty; intubation RR 0.76, 0.64-0.89). NIV or CPAP by facemask or helmet over conventional oxygen (conditional, low). No recommendation between HFNC and NIV or CPAP.\n- Acute hypercapnic failure: facemask NIV over conventional oxygen (strong, moderate; mortality RR 0.47, 0.34-0.65). HFNC only as an alternative in milder disease with mild acidemia, for example pH above 7.25, and only where monitoring and prompt escalation to NIV exist, because about a third of such patients need NIV.\n- After extubation in ICU: HFNC or facemask NIV over conventional oxygen (conditional, moderate); where the risk of extubation failure is high, facemask NIV over both (age over 65, obesity, hypercapnia, ventilation for 7 days or more, severe illness).',
       src: ['gx-ats2026'],
       updated: 'New 2026',
     },
@@ -351,7 +351,7 @@ const tOxygen: Topic = {
     },
     {
       title: 'Trials that frame the choice',
-      body: '- FLORALI (310 patients, P/F 300 or less, no hypercapnia): intubation 38% with HFNC, 47% standard, 50% NIV (not significant); 90-day death favoured HFNC (HR 2.50 for NIV against HFNC).\n- RENOVATE (1,800 patients): HFNC was non-inferior to NIV for intubation or death at 7 days (39.0% against 38.1%) in 4 of 5 groups; the immunocompromised group was stopped for futility and the COPD group was small with 23% crossover to rescue NIV.\n- SOHO (1,110 patients, P/F 200 or less): HFNC gave fewer intubations than a reservoir mask (42.4% against 48.4%) with the same 28-day mortality, 14.6% in both arms.',
+      body: '- FLORALI (310 patients, P/F 300 or less, no hypercapnia): intubation 38% with HFNC, 47% standard, 50% NIV (not significant); 90-day death favored HFNC (HR 2.50 for NIV against HFNC).\n- RENOVATE (1,800 patients): HFNC was non-inferior to NIV for intubation or death at 7 days (39.0% against 38.1%) in 4 of 5 groups; the immunocompromised group was stopped for futility and the COPD group was small with 23% crossover to rescue NIV.\n- SOHO (1,110 patients, P/F 200 or less): HFNC gave fewer intubations than a reservoir mask (42.4% against 48.4%) with the same 28-day mortality, 14.6% in both arms.',
       src: ['gx-florali2015', 'gx-renovate2024', 'gx-soho2026'],
       updated: 'SOHO 2026',
     },
@@ -383,7 +383,7 @@ const tOxygen: Topic = {
     },
     {
       title: 'When to stop and intubate',
-      body: 'Intubate for persistent or worsening acidemia on optimised NIV, a falling conscious level, exhaustion, an interface that cannot be fitted or tolerated, or arrest. BTS notes a pH of 7.25 as a suggested level below which to consider invasive ventilation; it is not a contraindication to NIV where intubation is available.\nNIV and HFNC must not delay intubation that is already indicated. Decide in advance, and write down, what the ceiling of treatment is.',
+      body: 'Intubate for persistent or worsening acidemia on optimized NIV, a falling conscious level, exhaustion, an interface that cannot be fitted or tolerated, or arrest. BTS notes a pH of 7.25 as a suggested level below which to consider invasive ventilation; it is not a contraindication to NIV where intubation is available.\nNIV and HFNC must not delay intubation that is already indicated. Decide in advance, and write down, what the ceiling of treatment is.',
       src: ['gx-btsics2016', 'gx-ats2026'],
     },
   ],
@@ -449,9 +449,9 @@ const qResp: Question[] = [
   {
     id: 'resp-failure-5', topic: 'resp-failure',
     stem: 'A 9-month-old with bronchiolitis had a rate of 70 with marked retractions. An hour later the rate is 28, retractions have eased, air entry is poor, and the infant is hard to rouse. What is happening?',
-    choices: ['Response to treatment', 'Impending respiratory failure', 'A silent chest from bronchospasm alone', 'Normal infant periodic breathing', 'Sedative effect of the saline nebuliser'],
+    choices: ['Response to treatment', 'Impending respiratory failure', 'A silent chest from bronchospasm alone', 'Normal infant periodic breathing', 'Sedative effect of the saline nebulizer'],
     answer: 1,
-    why: 'Falling respiratory rate with poor air movement and a falling conscious level is the late pattern of failure, not recovery; infants tire quickly because the diaphragm has few oxidative fibres and the chest wall is compliant. Improvement would show better air entry and a brighter child, and periodic breathing does not come with poor air entry or drowsiness.',
+    why: 'Falling respiratory rate with poor air movement and a falling conscious level is the late pattern of failure, not recovery; infants tire quickly because the diaphragm has few oxidative fibers and the chest wall is compliant. Improvement would show better air entry and a brighter child, and periodic breathing does not come with poor air entry or drowsiness.',
     src: ['gx-pals2025', 'gx-pir'],
   },
   {
@@ -473,7 +473,7 @@ const qResp: Question[] = [
     stem: 'A patient with severe COPD is given 10 L/min by reservoir mask for an SpO2 of 84%. Over an hour PaCO2 rises from 55 to 78 mmHg. What explains most of the rise?',
     choices: [
       'Loss of the hypoxic drive to breathe, the classic teaching',
-      'Oxygen toxicity to the respiratory centre',
+      'Oxygen toxicity to the respiratory center',
       'Released hypoxic vasoconstriction plus the Haldane effect',
       'Absorption atelectasis',
       'Rebound bronchoconstriction',
@@ -507,7 +507,7 @@ const qResp: Question[] = [
       'Hemoglobin of 7 g/dL',
     ],
     answer: 1,
-    why: 'Occult hypoxemia, defined as SaO2 below 88% while SpO2 reads 92-96%, was found in 11.7% of readings in Black patients against 3.6% in White patients in one centre and 17.0% against 6.2% across 178 ICUs; FDA issued draft guidance on pigment-related performance in January 2025. Methemoglobin would pull the display towards 85% rather than leave it at 94%, anemia and a shifted curve change content or position without creating this gap, and nail polish usually lowers the reading.',
+    why: 'Occult hypoxemia, defined as SaO2 below 88% while SpO2 reads 92-96%, was found in 11.7% of readings in Black patients against 3.6% in White patients in one center and 17.0% against 6.2% across 178 ICUs; FDA issued draft guidance on pigment-related performance in January 2025. Methemoglobin would pull the display toward 85% rather than leave it at 94%, anemia and a shifted curve change content or position without creating this gap, and nail polish usually lowers the reading.',
     src: ['gx-sjoding2020', 'gx-fda2025'],
   },
 ];
@@ -522,7 +522,7 @@ const fcResp: Flashcard[] = [
   { id: 'fc-resp-failure-7', topic: 'resp-failure', front: 'Oxygen delivery and resting consumption', back: 'DO2 = cardiac output x CaO2 x 10, about 1,000 mL/min; VO2 at rest about 250 mL/min, so extraction is about 25%.' },
   { id: 'fc-resp-failure-8', topic: 'resp-failure', front: 'P50 and the three points of the curve', back: 'P50 about 26.8 mmHg. PaO2 40 = 75% (mixed venous), 60 = 90%, 95 = about 97%.' },
   { id: 'fc-resp-failure-9', topic: 'resp-failure', front: 'What shifts the curve right', back: 'Acidemia, hypercapnia, fever and raised 2,3-DPG: lower affinity, easier unloading. Alkalemia, hypothermia, stored blood, carboxyhemoglobin and fetal hemoglobin shift it left.' },
-  { id: 'fc-resp-failure-10', topic: 'resp-failure', front: 'Two poisonings that fool the pulse oximeter', back: 'Carboxyhemoglobin reads as oxyhemoglobin (SpO2 looks normal); methemoglobin pulls the display towards 85% in either direction. Co-oximetry tells the truth.' },
+  { id: 'fc-resp-failure-10', topic: 'resp-failure', front: 'Two poisonings that fool the pulse oximeter', back: 'Carboxyhemoglobin reads as oxyhemoglobin (SpO2 looks normal); methemoglobin pulls the display toward 85% in either direction. Co-oximetry tells the truth.' },
   { id: 'fc-resp-failure-11', topic: 'resp-failure', front: 'Methemoglobinemia treatment', back: 'Treat if symptomatic or above 30%: methylene blue 1-2 mg/kg IV over 5 minutes, repeatable once. Avoid it in G6PD deficiency.' },
   { id: 'fc-resp-failure-12', topic: 'resp-failure', front: 'Dead space fraction: normal and formula', back: 'VD/VT = (PACO2 - mixed expired PCO2)/PACO2, normally about 0.3. Enghoff substitutes PaCO2, so shunt inflates it.' },
   { id: 'fc-resp-failure-13', topic: 'resp-failure', front: 'Acute versus chronic hypercapnia by bicarbonate', back: 'HCO3 rises about 1 mmol/L per 10 mmHg acutely and 3.5-4 per 10 mmHg after 3-5 days. PaCO2 80 with HCO3 28 is acute; with HCO3 38 it is chronic.' },
@@ -594,7 +594,7 @@ const cResp: CaseFile[] = [
       },
       {
         prompt: 'Low-flow oxygen brings SpO2 to 93%. Two hours later the nurse reports the baby looks calmer. What do you examine first?',
-        data: [{ label: 'Respiratory rate', value: '30/min', flag: 'low' }, { label: 'Retractions', value: 'Much less' }, { label: 'SpO2', value: '92% on 1 L/min' }, { label: 'Behaviour', value: 'Sleepy, hard to rouse', flag: 'low' }],
+        data: [{ label: 'Respiratory rate', value: '30/min', flag: 'low' }, { label: 'Retractions', value: 'Much less' }, { label: 'SpO2', value: '92% on 1 L/min' }, { label: 'Behavior', value: 'Sleepy, hard to rouse', flag: 'low' }],
         choices: [
           { text: 'Air entry and conscious level first', correct: true, feedback: 'Right. A rate that halves while the child becomes hard to rouse is exhaustion, not improvement. Listen for air movement and check responsiveness before anything else.' },
           { text: 'The saturation trend alone', feedback: 'Saturation is held by oxygen and says nothing about ventilation; CO2 can climb with a normal reading.' },
@@ -649,7 +649,7 @@ const qAbg: Question[] = [
       'Add a lactate before anything else',
     ],
     answer: 2,
-    why: '[H+] = 10^(9 - 7.28) = 52.5 nmol/L and HCO3 = 24 x 68 / 52.5 = 31 mmol/L, because the analyser calculates bicarbonate from the measured pH and PaCO2; a reported 28 means a transcription or sampling problem. An HCO3 of 31 is also raised, which would make this acute-on-chronic rather than purely acute, so the error changes the diagnosis.',
+    why: '[H+] = 10^(9 - 7.28) = 52.5 nmol/L and HCO3 = 24 x 68 / 52.5 = 31 mmol/L, because the analyzer calculates bicarbonate from the measured pH and PaCO2; a reported 28 means a transcription or sampling problem. An HCO3 of 31 is also raised, which would make this acute-on-chronic rather than purely acute, so the error changes the diagnosis.',
     src: ['gx-kid2022'],
   },
   {
@@ -717,7 +717,7 @@ const qAbg: Question[] = [
       'Metabolic alkalosis from vomiting',
     ],
     answer: 1,
-    why: "The gap is 24 mmol/L, so a gap acidosis is present; Winter's predicts PaCO2 of 26 +/- 2 and the measured 21 is below it, so salicylate is driving the respiratory centre as well as generating acid. Calling it compensation would miss the second disorder, and a vomiting alkalosis cannot explain an HCO3 of 12.",
+    why: "The gap is 24 mmol/L, so a gap acidosis is present; Winter's predicts PaCO2 of 26 +/- 2 and the measured 21 is below it, so salicylate is driving the respiratory center as well as generating acid. Calling it compensation would miss the second disorder, and a vomiting alkalosis cannot explain an HCO3 of 12.",
     src: ['gx-kid2022', 'gx-ag2025'],
   },
   {
@@ -744,7 +744,7 @@ const qAbg: Question[] = [
       'Hypoglycemia unrelated to the blood gas result',
     ],
     answer: 2,
-    why: 'Bicarbonate retained over days remains after CO2 is removed in hours, leaving alkalemia with a reduced cerebral blood flow and a left-shifted curve, which can provoke seizures and arrhythmia. Chronic hypercapnia is therefore corrected slowly, towards their own baseline rather than to 40 mmHg.',
+    why: 'Bicarbonate retained over days remains after CO2 is removed in hours, leaving alkalemia with a reduced cerebral blood flow and a left-shifted curve, which can provoke seizures and arrhythmia. Chronic hypercapnia is therefore corrected slowly, toward their own baseline rather than to 40 mmHg.',
     src: ['gx-msd-respac', 'gx-kid2022'],
   },
   {
@@ -758,7 +758,7 @@ const qAbg: Question[] = [
       'Dilutional error from a drip-arm sample',
     ],
     answer: 3,
-    why: 'Calculated osmolality is 2 x 140 + 14/2.8 + 90/18 = 290-292, so a measured 320 leaves an osmolal gap of about 28, well above the 10-20 upper limits in use, and with a gap acidosis this points to methanol or ethylene glycol. Lactate and ketones do not raise the osmolal gap much, and a normal gap late in the course does not exclude poisoning, because the parent alcohol has already been metabolised to acid.',
+    why: 'Calculated osmolality is 2 x 140 + 14/2.8 + 90/18 = 290-292, so a measured 320 leaves an osmolal gap of about 28, well above the 10-20 upper limits in use, and with a gap acidosis this points to methanol or ethylene glycol. Lactate and ketones do not raise the osmolal gap much, and a normal gap late in the course does not exclude poisoning, because the parent alcohol has already been metabolized to acid.',
     src: ['gx-osm2019', 'gx-lactate2013'],
   },
 ];
@@ -777,7 +777,7 @@ const fcAbg: Flashcard[] = [
   { id: 'fc-abg-11', topic: 'abg', front: 'Drugs that raise lactate without shock', back: 'Metformin accumulation, linezolid, antiretrovirals, propofol, epinephrine and beta2 agonists; also liver failure, thiamine deficiency and malignancy.' },
   { id: 'fc-abg-12', topic: 'abg', front: 'Base excess', back: 'The acid or base needed to bring blood to pH 7.40 at PaCO2 40 and 37 C; -3 to +3 mmol/L. Unchanged by acute respiratory disorders, so it isolates the metabolic component.' },
   { id: 'fc-abg-13', topic: 'abg', front: 'Venous versus arterial gas', back: 'Venous pH about 0.03 lower, HCO3 within about 3 mmol/L, PCO2 higher but too variable to substitute, PO2 useless. PvCO2 at or below 45 mmHg excludes hypercapnia.' },
-  { id: 'fc-abg-14', topic: 'abg', front: 'Posthypercapnic alkalosis', back: 'Correcting chronic hypercapnia quickly leaves retained bicarbonate behind: alkalemia, seizures and arrhythmia. Reduce PaCO2 towards their usual baseline, not to 40.' },
+  { id: 'fc-abg-14', topic: 'abg', front: 'Posthypercapnic alkalosis', back: 'Correcting chronic hypercapnia quickly leaves retained bicarbonate behind: alkalemia, seizures and arrhythmia. Reduce PaCO2 toward their usual baseline, not to 40.' },
 ];
 
 const cAbg: CaseFile[] = [
@@ -789,7 +789,7 @@ const cAbg: CaseFile[] = [
         prompt: 'The gas is back. What is the primary disorder?',
         data: [{ label: 'pH', value: '7.41' }, { label: 'PaCO2', value: '20 mmHg', flag: 'low' }, { label: 'HCO3', value: '12 mmol/L', flag: 'low' }, { label: 'Na', value: '141 mmol/L' }, { label: 'Cl', value: '103 mmol/L' }],
         choices: [
-          { text: 'Nothing: the pH is normal, so the gas is reassuring', feedback: 'A normal pH with a PaCO2 of 20 and an HCO3 of 12 means two processes pulling in opposite directions. Compensation never fully normalises pH.' },
+          { text: 'Nothing: the pH is normal, so the gas is reassuring', feedback: 'A normal pH with a PaCO2 of 20 and an HCO3 of 12 means two processes pulling in opposite directions. Compensation never fully normalizes pH.' },
           { text: 'Both: a gap acidosis and a respiratory alkalosis', correct: true, feedback: "Right. The gap is 141 - 103 - 12 = 26 mmol/L, and Winter's predicts a PaCO2 of 26 +/- 2, so a measured 20 is a separate respiratory alkalosis." },
           { text: 'Respiratory alkalosis with renal compensation', feedback: 'Renal compensation takes days and would not drop HCO3 to 12; the anion gap also shows acid has been added.' },
           { text: 'Metabolic alkalosis from vomiting', feedback: 'HCO3 is 12, which is low. Vomiting here is a symptom of the poisoning, not the acid-base driver.' },
@@ -810,7 +810,7 @@ const cAbg: CaseFile[] = [
         data: [{ label: 'Salicylate', value: '62 mg/dL', flag: 'high' }, { label: 'Respiratory rate', value: '34/min', flag: 'high' }, { label: 'pH', value: '7.41' }],
         choices: [
           { text: 'None: intubation protects the airway', feedback: 'It protects the airway at the cost of the compensation, which is the dangerous trade here.' },
-          { text: 'Losing the hyperventilation holding the pH up', correct: true, feedback: 'Right. Any pause in ventilation drops the pH, and the non-ionised fraction crosses into the central nervous system. If intubation is unavoidable, match the minute ventilation she was generating.' },
+          { text: 'Losing the hyperventilation holding the pH up', correct: true, feedback: 'Right. Any pause in ventilation drops the pH, and the non-ionized fraction crosses into the central nervous system. If intubation is unavoidable, match the minute ventilation she was generating.' },
           { text: 'Aspiration of gastric contents during laryngoscopy', feedback: 'A real but secondary concern; the acid-base consequence is the one that kills quickly here.' },
           { text: 'Hypotension from sedation', feedback: 'Also real, but the specific hazard in salicylate poisoning is the loss of respiratory compensation.' },
         ],
@@ -819,7 +819,7 @@ const cAbg: CaseFile[] = [
         prompt: 'What does treatment aim at while nephrology is called?',
         data: [{ label: 'Urine pH', value: '5.4', flag: 'low' }, { label: 'K', value: '3.2 mmol/L', flag: 'low' }, { label: 'pH', value: '7.41' }],
         choices: [
-          { text: 'Alkalinise the urine and replace potassium', correct: true, feedback: 'Right. Raising urine pH traps the ionised drug in the tubule; without potassium replacement the kidney will not excrete bicarbonate, so the urine stays acid.' },
+          { text: 'Alkalinise the urine and replace potassium', correct: true, feedback: 'Right. Raising urine pH traps the ionized drug in the tubule; without potassium replacement the kidney will not excrete bicarbonate, so the urine stays acid.' },
           { text: 'Give acetazolamide to raise urine pH', feedback: 'It raises urine pH but worsens the systemic acidosis, which drives drug into the brain.' },
           { text: 'Fluid restrict to avoid pulmonary edema from salicylate', feedback: 'These patients are usually volume depleted; restriction worsens the acidosis and the kidney response.' },
           { text: 'Wait for the level to fall by itself', feedback: 'At this level, with a gap acidosis, delay risks deterioration; dialysis criteria should be reviewed now.' },
@@ -838,7 +838,7 @@ const cAbg: CaseFile[] = [
         data: [{ label: 'pH', value: '7.28', flag: 'low' }, { label: 'PaCO2', value: '68 mmHg', flag: 'high' }, { label: 'HCO3 reported', value: '28 mmol/L', flag: 'high' }, { label: 'PaO2', value: '58 mmHg', flag: 'low' }],
         choices: [
           { text: 'The numbers fit: a normal bicarbonate with acute hypercapnia', feedback: 'They do not fit, and an HCO3 of 28 is above the normal range in any case.' },
-          { text: 'Calculated HCO3 is 31, so the printed 28 is wrong', correct: true, feedback: 'Right. [H+] = 10^(9 - 7.28) = 52.5 nmol/L, so HCO3 = 24 x 68 / 52.5 = 31. Analysers derive bicarbonate from pH and PaCO2, so the three can only disagree by transcription or sampling error.' },
+          { text: 'Calculated HCO3 is 31, so the printed 28 is wrong', correct: true, feedback: 'Right. [H+] = 10^(9 - 7.28) = 52.5 nmol/L, so HCO3 = 24 x 68 / 52.5 = 31. Analyzers derive bicarbonate from pH and PaCO2, so the three can only disagree by transcription or sampling error.' },
           { text: 'The PaO2 proves the sample is venous', feedback: 'A PaO2 of 58 on 28% oxygen is low but plausible for arterial blood in this patient.' },
           { text: 'Three disorders are present', feedback: 'A gas that fails the consistency check is a laboratory problem first, not a complex diagnosis.' },
         ],
@@ -929,11 +929,11 @@ const qOx: Question[] = [
       '6.13: low risk of intubation',
       '6.13: predicts failure',
       '1.84: predicts failure',
-      '3.07: in the grey zone',
+      '3.07: in the gray zone',
       'It cannot be calculated at 6 hours',
     ],
     answer: 0,
-    why: 'ROX = (92/0.5)/30 = 184/30 = 6.13, which is above the 4.88 cut-off that marks a low risk of intubation at 2, 6 and 12 hours. The failure thresholds are below 2.85 at 2 hours, 3.47 at 6 hours and 3.85 at 12 hours, and values between them and 4.88 are the grey zone that calls for repeat measurement.',
+    why: 'ROX = (92/0.5)/30 = 184/30 = 6.13, which is above the 4.88 cut-off that marks a low risk of intubation at 2, 6 and 12 hours. The failure thresholds are below 2.85 at 2 hours, 3.47 at 6 hours and 3.85 at 12 hours, and values between them and 4.88 are the gray zone that calls for repeat measurement.',
     src: ['gx-rox2019'],
   },
   {
@@ -954,7 +954,7 @@ const qOx: Question[] = [
     stem: 'A 29-year-old with acute severe asthma has a rate of 34, a quiet chest and PaCO2 that has risen from 28 to 46 mmHg. What is the correct response?',
     choices: [
       'Start bilevel NIV, as for COPD',
-      'Reassure the patient: a normalising PaCO2 shows the attack is settling',
+      'Reassure the patient: a normalizing PaCO2 shows the attack is settling',
       'Start high flow and recheck in 2 hours',
       'Escalate treatment and involve ICU for intubation',
     ],
@@ -982,7 +982,7 @@ const qOx: Question[] = [
     choices: [
       'Raise FiO2',
       'Add a backup rate and leave both pressures where they are',
-      'Raise EPAP towards intrinsic PEEP, and IPAP with it',
+      'Raise EPAP toward intrinsic PEEP, and IPAP with it',
       'Switch to CPAP at 10 cmH2O',
       'Accept it: this is the maximum NIV can do',
     ],
@@ -996,7 +996,7 @@ const qOx: Question[] = [
     choices: [
       'Bilevel NIV at 14/5 cmH2O',
       'High flow at 60 L/min',
-      'Continue 2 L/min and add nebulised salbutamol',
+      'Continue 2 L/min and add nebulized salbutamol',
       'High flow at 18 L/min, that is 2 L/kg/min',
       'Intubate and ventilate',
     ],
@@ -1009,9 +1009,9 @@ const qOx: Question[] = [
 const fcOx: Flashcard[] = [
   { id: 'fc-oxygen-1', topic: 'oxygen', front: 'Oxygen saturation targets (BTS)', back: '94-98% for most acutely ill adults; 88-92% where hypercapnia is a risk (COPD, morbid obesity, cystic fibrosis, chest wall deformity, neuromuscular disease, bronchiectasis with fixed obstruction).' },
   { id: 'fc-oxygen-2', topic: 'oxygen', front: 'Evidence that too much oxygen harms', back: 'IOTA: liberal oxygen raised in-hospital mortality, RR 1.21 (1.03-1.43), number needed to harm 71. Prehospital COPD: titrated 88-92% cut mortality from 9% to 2%.' },
-  { id: 'fc-oxygen-3', topic: 'oxygen', front: 'What ICU oxygen-target trials showed', back: 'ICU-ROX, HOT-ICU, PILOT and UK-ROX were neutral, and a 13-trial meta-analysis gave RR 1.00 (0.95-1.06). Oxy-PICU favoured 88-92% in ventilated children at 30 days.' },
+  { id: 'fc-oxygen-3', topic: 'oxygen', front: 'What ICU oxygen-target trials showed', back: 'ICU-ROX, HOT-ICU, PILOT and UK-ROX were neutral, and a 13-trial meta-analysis gave RR 1.00 (0.95-1.06). Oxy-PICU favored 88-92% in ventilated children at 30 days.' },
   { id: 'fc-oxygen-4', topic: 'oxygen', front: 'Low flow versus fixed performance', back: 'Low flow (nasal cannula, simple mask, reservoir) supplies less than patient inspiratory flow, so FiO2 varies with breathing. Venturi fixes the entrainment ratio; high flow exceeds patient flow.' },
-  { id: 'fc-oxygen-5', topic: 'oxygen', front: 'Venturi valve colours and flows', back: 'Blue 24% at 2-4 L/min, white 28% at 4-6, yellow 35% at 8-10, red 40% at 10-12, green 60% at 12-15. Raise flow by up to 50% if the rate is above 30.' },
+  { id: 'fc-oxygen-5', topic: 'oxygen', front: 'Venturi valve colors and flows', back: 'Blue 24% at 2-4 L/min, white 28% at 4-6, yellow 35% at 8-10, red 40% at 10-12, green 60% at 12-15. Raise flow by up to 50% if the rate is above 30.' },
   { id: 'fc-oxygen-6', topic: 'oxygen', front: 'Delivered FiO2 by device', back: 'Nasal 24-44% at 1-6 L/min (about 2.5% per L/min measured, 4% as a rule of thumb); simple mask 35-55% at 5-10 L/min, never below 5; reservoir 60-90% at 10-15 L/min; high flow 21-100%.' },
   { id: 'fc-oxygen-7', topic: 'oxygen', front: 'How high-flow nasal cannula works', back: 'Meets inspiratory flow so FiO2 is delivered, washes out nasopharyngeal dead space, gives about 1 cmH2O per 10 L/min with the mouth closed, and humidifies at 37 C and 44 mg/L.' },
   { id: 'fc-oxygen-8', topic: 'oxygen', front: 'ATS 2026: de novo hypoxemic failure', back: 'High flow over standard oxygen (strong, moderate certainty, intubation RR 0.76). NIV or CPAP over standard oxygen is conditional, low certainty; no modality is recommended over another.' },
@@ -1055,7 +1055,7 @@ const cOx: CaseFile[] = [
           { text: 'Give a sedative so the patient stops fighting', feedback: 'Sedation before fixing the trigger risks apnea and loses the only drive the patient has.' },
           { text: 'Raise EPAP to 7-8 and IPAP to 16-18', correct: true, feedback: 'Right. EPAP below intrinsic PEEP makes the patient generate the difference before the ventilator senses anything. Raise both so the trigger works and support is preserved.' },
           { text: 'Raise IPAP to 20 and leave EPAP at 4', feedback: 'More support helps volume, but untriggered efforts continue until EPAP counterbalances the intrinsic PEEP.' },
-          { text: 'Abandon NIV and intubate', feedback: 'The settings have not yet been optimised; NIV has not failed, it has been under-set.' },
+          { text: 'Abandon NIV and intubate', feedback: 'The settings have not yet been optimized; NIV has not failed, it has been under-set.' },
         ],
       },
       {
@@ -1073,7 +1073,7 @@ const cOx: CaseFile[] = [
         data: [{ label: 'pH', value: '7.37' }, { label: 'PaCO2', value: '56 mmHg', flag: 'high' }, { label: 'Baseline PaCO2', value: '55 mmHg' }],
         choices: [
           { text: 'Push the PaCO2 to 40 before weaning', feedback: 'Driving a chronic retainer to 40 leaves the retained bicarbonate behind as a posthypercapnic alkalosis, which risks seizures.' },
-          { text: 'Wean towards the baseline, with breaks off NIV', correct: true, feedback: 'Right. The acute component has gone, and the target is their own baseline. Wean in periods off, keep oxygen at 88-92%, and record the ceiling of treatment.' },
+          { text: 'Wean toward the baseline, with breaks off NIV', correct: true, feedback: 'Right. The acute component has gone, and the target is their own baseline. Wean in periods off, keep oxygen at 88-92%, and record the ceiling of treatment.' },
           { text: 'Continue NIV for 72 hours regardless', feedback: 'Prolonged mandatory NIV adds pressure injury and discomfort once the acute episode has resolved.' },
           { text: 'Switch to high flow because it is more comfortable', feedback: 'Comfort is worth something, but this patient has just proved they respond to pressure support; a planned wean is better than a change of modality.' },
         ],
@@ -1112,7 +1112,7 @@ const cOx: CaseFile[] = [
         choices: [
           { text: 'Raise the flow to 60 L/min and reassess in 6 hours', feedback: 'The flow is not what is failing. Waiting another 6 hours is exactly the delay associated with harm.' },
           { text: 'Intubate: ROX is below the 6-hour threshold', correct: true, feedback: 'Right. Below 3.47 at 6 hours predicts failure, and the trajectory from 4.11 to 2.81 with rising FiO2 and effort confirms it. Delayed intubation after failed high flow carries worse outcomes.' },
-          { text: 'Switch to bilevel NIV for a few hours first', feedback: 'Substituting one non-invasive mode for another at this point mostly buys delay; no recommendation favours NIV over high flow here.' },
+          { text: 'Switch to bilevel NIV for a few hours first', feedback: 'Substituting one non-invasive mode for another at this point mostly buys delay; no recommendation favors NIV over high flow here.' },
           { text: 'Add a trial of awake prone positioning and keep waiting', feedback: 'Proning may help earlier, but with a falling ROX and rising work it should not postpone the airway.' },
         ],
       },

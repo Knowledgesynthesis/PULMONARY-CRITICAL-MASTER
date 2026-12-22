@@ -367,7 +367,7 @@ export function hapvap(i: HapIn) {
   }
   if (!i.mrsaKnown) mrsaWhy.push('unit MRSA rate unknown');
   else if (i.mrsaPct > mrsaCut) mrsaWhy.push(`${i.mrsaPct}% of unit S. aureus isolates are MRSA (threshold ${vap ? '>10 to 20%' : '>20%'})`);
-  const grey = vap && i.mrsaKnown && i.mrsaPct > 10 && i.mrsaPct <= 20 && mrsaWhy.length === 1;
+  const gray = vap && i.mrsaKnown && i.mrsaPct > 10 && i.mrsaPct <= 20 && mrsaWhy.length === 1;
   const mrsa = mrsaWhy.length > 0;
   const two = twoWhy.length > 0;
   const drugs: Drug[] = [];
@@ -385,7 +385,7 @@ export function hapvap(i: HapIn) {
   } else if (i.allergy) {
     drugs.push({ key: 'msmssa', name: 'MSSA agent', dose: 'Vancomycin or linezolid until cultures are back', why: 'Aztreonam leaves staphylococci and streptococci uncovered.' });
   }
-  return { mrsa, mrsaWhy, two, twoWhy, grey, drugs };
+  return { mrsa, mrsaWhy, two, twoWhy, gray, drugs };
 }
 
 /** AUC24 = 24-hour dose / clearance. */

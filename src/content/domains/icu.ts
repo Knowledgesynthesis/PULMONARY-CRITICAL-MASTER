@@ -139,7 +139,7 @@ const tShock: Topic = {
     },
     {
       title: 'Perfusion markers, and the trials behind them',
-      body: 'ESICM 2025 recommends monitoring skin perfusion with capillary refill time, plus skin temperature and mottling. Technique matters: press the fingertip pulp with a glass slide until it blanches, hold 10 s, time the return; above 3 s is abnormal.\n- With a central line, follow ScvO2 and the venous-to-arterial CO2 difference; a Pv-aCO2 above 6 mmHg suggests shock persists.\n- Measure lactate and repeat it, but normalizing lactate is not itself the target: it falls as a consequence of adequate treatment. Urine output below 0.5 mL/kg/h and a rising creatinine are late and slow.\n- ANDROMEDA-SHOCK (2019) randomized septic shock to a refill target or a lactate target: 28-day mortality 34.9% versus 43.4% (hazard ratio 0.75, P = .06), favouring refill without reaching significance. ANDROMEDA-SHOCK-2 (2025) tested a phenotype-based strategy in 1467 patients: win ratio 1.16 (1.02-1.33), driven by shorter vital support rather than by death (26.5% versus 26.6%).\n- SSC 2026 now suggests capillary refill time as an adjunct for guiding resuscitation.',
+      body: 'ESICM 2025 recommends monitoring skin perfusion with capillary refill time, plus skin temperature and mottling. Technique matters: press the fingertip pulp with a glass slide until it blanches, hold 10 s, time the return; above 3 s is abnormal.\n- With a central line, follow ScvO2 and the venous-to-arterial CO2 difference; a Pv-aCO2 above 6 mmHg suggests shock persists.\n- Measure lactate and repeat it, but normalizing lactate is not itself the target: it falls as a consequence of adequate treatment. Urine output below 0.5 mL/kg/h and a rising creatinine are late and slow.\n- ANDROMEDA-SHOCK (2019) randomized septic shock to a refill target or a lactate target: 28-day mortality 34.9% versus 43.4% (hazard ratio 0.75, P = .06), favoring refill without reaching significance. ANDROMEDA-SHOCK-2 (2025) tested a phenotype-based strategy in 1467 patients: win ratio 1.16 (1.02-1.33), driven by shorter vital support rather than by death (26.5% versus 26.6%).\n- SSC 2026 now suggests capillary refill time as an adjunct for guiding resuscitation.',
       src: ['ic-esicm2025', 'ic-crt', 'ic-andromeda1', 'ic-andromeda2', 'ic-ssc2026-kim'],
       updated: 'Updated 2026',
     },
@@ -157,7 +157,7 @@ const tShock: Topic = {
     },
     {
       title: 'How much fluid, and when to stop',
-      body: 'At least 30 mL/kg of crystalloid in the first 3 hours for sepsis-induced hypoperfusion (conditional), using adjusted or ideal body weight once BMI is above 30.\n- After that the evidence is neutral: CLOVERS (restrictive 14.0% versus liberal 14.9% death) and CLASSIC (42.3% versus 42.1%) found a restrictive strategy neither helped nor harmed, so volume after the first bolus is a judgement made test by test.\n- SSC 2026 suggests actively removing fluid once the acute phase has passed.',
+      body: 'At least 30 mL/kg of crystalloid in the first 3 hours for sepsis-induced hypoperfusion (conditional), using adjusted or ideal body weight once BMI is above 30.\n- After that the evidence is neutral: CLOVERS (restrictive 14.0% versus liberal 14.9% death) and CLASSIC (42.3% versus 42.1%) found a restrictive strategy neither helped nor harmed, so volume after the first bolus is a judgment made test by test.\n- SSC 2026 suggests actively removing fluid once the acute phase has passed.',
       src: ['ic-ssc2026-kim', 'ic-clovers', 'ic-classic'],
       updated: 'Updated 2026',
     },
@@ -248,7 +248,7 @@ const qShock: Question[] = [
     stem: 'A 70 kg man in septic shock is still hypotensive after 2100 mL of balanced crystalloid, MAP 55 mmHg. No central line is in place and placing one will take 30 minutes. What should be done now?',
     choices: ['Give a further 2 L of crystalloid before any vasopressor', 'Start norepinephrine through a peripheral cannula in the antecubital fossa', 'Start dopamine peripherally, as it is safer outside a central vein', 'Wait for ultrasound-guided central venous access before starting any vasopressor infusion', 'Start phenylephrine, the only agent safe peripherally'],
     answer: 1,
-    why: 'SSC 2026 suggests starting vasopressors peripherally rather than delaying them: pooled extravasation was 3.4% with no reported necrosis, and lower still where a protocol exists. More fluid without a test of responsiveness risks lung and gut oedema for no gain, as the restrictive arms of CLOVERS and CLASSIC showed. Dopamine was deprecated after SOAP II, and phenylephrine raises pressure while lowering output.',
+    why: 'SSC 2026 suggests starting vasopressors peripherally rather than delaying them: pooled extravasation was 3.4% with no reported necrosis, and lower still where a protocol exists. More fluid without a test of responsiveness risks lung and gut edema for no gain, as the restrictive arms of CLOVERS and CLASSIC showed. Dopamine was deprecated after SOAP II, and phenylephrine raises pressure while lowering output.',
     src: ['ic-ssc2026-kim', 'ic-periph', 'ic-soap2'],
   },
   {
@@ -422,7 +422,7 @@ const cShock: CaseFile[] = [
         ],
         choices: [
           { text: 'Norepinephrine for vasoplegia, adding vasopressin if the dose escalates', correct: true, feedback: 'Right: a high output with a very low resistance is vasodilatory shock. Norepinephrine is the first agent; vasopressin is the usual addition (0.03-0.1 units/min after cardiotomy on the label).' },
-          { text: 'Another 2 L of crystalloid, since the MAP is low', feedback: 'The output is already high; the problem is resistance, not filling. Volume here buys oedema.' },
+          { text: 'Another 2 L of crystalloid, since the MAP is low', feedback: 'The output is already high; the problem is resistance, not filling. Volume here buys edema.' },
           { text: 'Dobutamine, since the lactate is still 2.4 mmol/L', feedback: 'The pump is working. An inodilator would lower the resistance further.' },
           { text: 'Reopen the chest again', feedback: 'Filling pressures and output have normalized; this is a different mechanism, not recurrent tamponade.' },
         ],
@@ -461,7 +461,7 @@ const tSepsis: Topic = {
     'The clock is not the care. Antimicrobials within an hour matter most where the probability of sepsis is high; where it is low, a time-limited work-up beats a reflex broad-spectrum dose.',
     'The 2026 guideline narrowed the net: anaerobic, MRSA and double gram-negative cover only with a risk factor, and no routine empiric antifungal.',
     'Source control is the one intervention that changes the trajectory. Shock that will not settle usually means an undrained focus.',
-    'Scores support judgement, they do not replace it. qSOFA must not be the single screen; SOFA-2 and Phoenix quantify what the examination already suggested.',
+    'Scores support judgment, they do not replace it. qSOFA must not be the single screen; SOFA-2 and Phoenix quantify what the examination already suggested.',
     'Children are scored by Phoenix, not by adult criteria, and resuscitated by what the setting can support.',
   ],
   tools: ['sofa2', 'sepsis-clock', 'source-abx', 'phoenix'],
@@ -678,7 +678,7 @@ const cSepsis: CaseFile[] = [
         choices: [
           { text: '2340 mL of balanced crystalloid within 3 hours (30 mL/kg of actual weight)', correct: true, feedback: 'Correct. BMI is below 30, so actual weight is used; balanced crystalloid is preferred to saline since 2026.' },
           { text: '2340 mL of 0.9% saline', feedback: 'The volume is right but the fluid is now second choice: the 2026 guideline prefers a balanced crystalloid.' },
-          { text: '1000 mL, then reassess, because of the acute kidney injury and the risk of oedema', feedback: 'Acute kidney injury in sepsis is usually hypoperfusion. Under-resuscitating here prolongs it.' },
+          { text: '1000 mL, then reassess, because of the acute kidney injury and the risk of edema', feedback: 'Acute kidney injury in sepsis is usually hypoperfusion. Under-resuscitating here prolongs it.' },
           { text: '30 mL/kg of adjusted body weight', feedback: 'Adjusted or ideal weight is used only once BMI exceeds 30; at 24.6 that would underdose him.' },
         ],
       },
@@ -692,7 +692,7 @@ const cSepsis: CaseFile[] = [
         ],
         choices: [
           { text: 'Start norepinephrine peripherally, targeting MAP 65 mmHg', correct: true, feedback: 'Right. Do not wait for central access, and 65 mmHg is the strong recommendation for the initial target.' },
-          { text: 'Give another 2 L before any vasopressor', feedback: 'He has had the recommended volume; more without a responsiveness test risks oedema for little flow.' },
+          { text: 'Give another 2 L before any vasopressor', feedback: 'He has had the recommended volume; more without a responsiveness test risks edema for little flow.' },
           { text: 'Start dopamine while waiting for a central line', feedback: 'Norepinephrine is recommended over dopamine, which caused twice the arrhythmias in SOAP II.' },
           { text: 'Target a MAP of 85 mmHg from the outset', feedback: 'SEPSISPAM found no survival gain at 80-85 mmHg and more atrial fibrillation.' },
         ],
@@ -855,7 +855,7 @@ const tCare: Topic = {
     },
     {
       title: 'Red cell transfusion thresholds',
-      body: 'AABB 2023: transfuse below 7 g/dL in a stable hospitalized adult (strong); 7.5 g/dL after cardiac surgery; 8 g/dL for orthopedic surgery or pre-existing cardiovascular disease.\n- Acute myocardial infarction is the exception: AABB 2025 recommends a liberal strategy, transfusing below 10 g/dL (conditional), after MINT found death or reinfarction in 16.9% with a restrictive threshold versus 14.5% with a liberal one (relative risk 1.15, CI 0.99-1.34).\n- Acute brain injury is the other: TRAIN found unfavourable neurological outcome in 62.6% with a 9 g/dL trigger versus 72.6% with 7 g/dL (P = .002); HEMOTION and SAHaRA pointed the same way without significance.\n- Children: TRIPICU validated 7 g/dL against 9.5 g/dL in stable critically ill children (new or progressive organ dysfunction 12% in both arms, 44% fewer transfusions), excluding cyanotic disease, hemoglobinopathy and severe hypoxemia.\n- Transfuse one unit at a time and measure again.',
+      body: 'AABB 2023: transfuse below 7 g/dL in a stable hospitalized adult (strong); 7.5 g/dL after cardiac surgery; 8 g/dL for orthopedic surgery or pre-existing cardiovascular disease.\n- Acute myocardial infarction is the exception: AABB 2025 recommends a liberal strategy, transfusing below 10 g/dL (conditional), after MINT found death or reinfarction in 16.9% with a restrictive threshold versus 14.5% with a liberal one (relative risk 1.15, CI 0.99-1.34).\n- Acute brain injury is the other: TRAIN found unfavorable neurological outcome in 62.6% with a 9 g/dL trigger versus 72.6% with 7 g/dL (P = .002); HEMOTION and SAHaRA pointed the same way without significance.\n- Children: TRIPICU validated 7 g/dL against 9.5 g/dL in stable critically ill children (new or progressive organ dysfunction 12% in both arms, 44% fewer transfusions), excluding cyanotic disease, hemoglobinopathy and severe hypoxemia.\n- Transfuse one unit at a time and measure again.',
       src: ['ic-aabb2023', 'ic-aabb-ami2025', 'ic-mint', 'ic-train', 'ic-tripicu'],
       updated: 'Updated 2025',
     },
@@ -872,7 +872,7 @@ const tCare: Topic = {
     },
     {
       title: 'When to start renal replacement therapy',
-      body: 'Emergent indications decide: refractory hyperkalemia, refractory acidosis, refractory fluid overload with hypoxemia, uremic complications (encephalopathy, pericarditis, bleeding) and a dialysable poison.\n- Without them, waiting is at least as good: STARRT-AKI found 90-day mortality 43.9% with an accelerated strategy versus 43.7% with a standard one, and more dialysis dependence at 90 days (10.4% versus 6.0%); in AKIKI, 49% of the delayed arm never needed renal replacement at all.\n- Waiting too long is a different error: AKIKI-2 compared a delayed with a more-delayed strategy and found no extra renal-replacement-free days and a higher 60-day mortality (hazard ratio 1.65, CI 1.09-2.50). The triggers in that trial were oliguria beyond 72 hours and a blood urea nitrogen above 112 mg/dL.\n- SSC 2026 states it plainly: no renal replacement therapy without a definitive indication.',
+      body: 'Emergent indications decide: refractory hyperkalemia, refractory acidosis, refractory fluid overload with hypoxemia, uremic complications (encephalopathy, pericarditis, bleeding) and a dialyzable poison.\n- Without them, waiting is at least as good: STARRT-AKI found 90-day mortality 43.9% with an accelerated strategy versus 43.7% with a standard one, and more dialysis dependence at 90 days (10.4% versus 6.0%); in AKIKI, 49% of the delayed arm never needed renal replacement at all.\n- Waiting too long is a different error: AKIKI-2 compared a delayed with a more-delayed strategy and found no extra renal-replacement-free days and a higher 60-day mortality (hazard ratio 1.65, CI 1.09-2.50). The triggers in that trial were oliguria beyond 72 hours and a blood urea nitrogen above 112 mg/dL.\n- SSC 2026 states it plainly: no renal replacement therapy without a definitive indication.',
       src: ['ic-starrt', 'ic-akiki', 'ic-akiki2', 'ic-ssc2026'],
     },
     {
@@ -881,8 +881,8 @@ const tCare: Topic = {
       src: ['ic-clabsi2022', 'ic-shea2022'],
     },
     {
-      title: 'Pain, sedation, delirium and mobility',
-      body: 'PADIS 2025 focused update (all conditional): dexmedetomidine rather than propofol where light sedation and less delirium are the priority; enhanced mobilization rather than usual care; melatonin for sleep. No recommendation is made for antipsychotics in delirium or for benzodiazepines in anxiety.\n- Treat pain first; agitation is often untreated pain, and an immobile patient is often a patient in pain.\n- Delirium management is non-pharmacological: orientation, sleep, glasses and hearing aids, daylight, family, and getting the patient up.',
+      title: 'Pain, delirium and mobility',
+      body: 'PADIS 2025 focused update (all conditional): enhanced mobilization rather than usual care; melatonin for sleep. No recommendation is made for antipsychotics in delirium.\n- Treat pain first; agitation is often untreated pain, and an immobile patient is often a patient in pain.\n- Delirium management is non-pharmacological: orientation, sleep, glasses and hearing aids, daylight, family, and getting the patient up.',
       src: ['ic-padis2025'],
       updated: 'Updated 2025',
     },
@@ -938,7 +938,7 @@ const qCare: Question[] = [
   },
   {
     id: 'icu-care-4', topic: 'icu-care',
-    stem: 'A patient with septic acute kidney injury has a creatinine 2.8 times baseline, urine output 0.2 mL/kg/h for 10 hours, potassium 5.1 mmol/L, pH 7.30 and no pulmonary oedema. What is the next step?',
+    stem: 'A patient with septic acute kidney injury has a creatinine 2.8 times baseline, urine output 0.2 mL/kg/h for 10 hours, potassium 5.1 mmol/L, pH 7.30 and no pulmonary edema. What is the next step?',
     choices: ['Start continuous renal replacement therapy now', 'Treat the cause and recheck, with no renal replacement yet', 'Give a loop diuretic infusion to convert to non-oliguric injury', 'Start intermittent hemodialysis tomorrow morning regardless', 'Give sodium bicarbonate to prevent the need for dialysis'],
     answer: 1,
     why: 'There is no emergent indication: the potassium, pH and oxygenation are all manageable, and STARRT-AKI showed that starting early changed no mortality (43.9% versus 43.7%) while leaving more survivors dialysis-dependent. In AKIKI, 49% of patients in the delayed arm never needed renal replacement. Diuretics do not change outcome or need, scheduling dialysis in advance ignores the trajectory, and bicarbonate is reserved for a pH of 7.2 or less with stage 2-3 injury.',
@@ -996,7 +996,7 @@ const fcCare: Flashcard[] = [
   { id: 'fc-icu-care-7', topic: 'icu-care', front: 'Calories in propofol', back: '1 mL carries 0.1 g of fat and 1.1 kcal, so 20 mL/h adds 528 kcal a day. Subtract it from the feeding target.' },
   { id: 'fc-icu-care-8', topic: 'icu-care', front: 'Refeeding syndrome definition', back: 'A fall in phosphate, potassium or magnesium within 5 days of restarting nutrition: 10-20% mild, 20-30% moderate, over 30% or organ dysfunction severe.' },
   { id: 'fc-icu-care-9', topic: 'icu-care', front: 'Transfusion thresholds, 2025', back: '7 g/dL stable adult; 7.5 after cardiac surgery; 8 for cardiovascular disease or orthopedic surgery; below 10 in acute myocardial infarction; about 9 in acute brain injury; 7 in stable critically ill children.' },
-  { id: 'fc-icu-care-10', topic: 'icu-care', front: 'Emergent indications for renal replacement therapy', back: 'Refractory hyperkalemia, refractory acidosis, refractory fluid overload with hypoxemia, uremic encephalopathy, pericarditis or bleeding, and a dialysable poison.' },
+  { id: 'fc-icu-care-10', topic: 'icu-care', front: 'Emergent indications for renal replacement therapy', back: 'Refractory hyperkalemia, refractory acidosis, refractory fluid overload with hypoxemia, uremic encephalopathy, pericarditis or bleeding, and a dialyzable poison.' },
   { id: 'fc-icu-care-11', topic: 'icu-care', front: 'What STARRT-AKI and AKIKI-2 together show', back: 'Starting early changes nothing (90-day death 43.9% versus 43.7%) and leaves more dialysis dependence; but waiting past oliguria of 72 h or a urea nitrogen above 112 mg/dL raised 60-day mortality (hazard ratio 1.65).' },
   { id: 'fc-icu-care-12', topic: 'icu-care', front: 'Post-intensive care syndrome', back: 'New or worsened physical, cognitive or mental health impairment after critical illness, in patients and families. Structured follow-up begins 2-4 weeks after discharge.' },
 ];

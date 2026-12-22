@@ -107,7 +107,7 @@ const DX_PRE: Record<string, { l: string; p: P.DxPatient; story: string }> = {
   young: { l: 'Pleuritic pain, 34 y', p: DX0, story: 'Sharp chest pain for a day, normal vital signs, no risk factors. Gestalt 10%.' },
   old: { l: 'Dyspnea, 76 y', p: { ...DX0, age: 76, hr: 92, spo2: 95, gestalt: 20, ddimer: 690 }, story: 'Two days of dyspnea, known heart failure explains it as well. D-dimer 690.' },
   split: { l: 'Where rules split', p: { ...DX0, age: 41, hr: 104, spo2: 97, gestalt: 18, estrogen: true, ddimer: 820 }, story: 'On a combined pill, HR 104, another diagnosis is more likely. D-dimer 820.' },
-  flight: { l: 'After a long flight', p: { ...DX0, age: 47, hr: 96, spo2: 97, gestalt: 12, ddimer: 420 }, story: 'Chest pain after 11 hours in the air. The flight scores nothing: the Wells item is bed immobilisation or surgery.' },
+  flight: { l: 'After a long flight', p: { ...DX0, age: 47, hr: 96, spo2: 97, gestalt: 12, ddimer: 420 }, story: 'Chest pain after 11 hours in the air. The flight scores nothing: the Wells item is bed immobilization or surgery.' },
   postop: { l: 'Post-op, swollen leg', p: { ...DX0, age: 66, hr: 118, spo2: 90, gestalt: 60, dvtSigns: true, legPain: true, peLikely: true, surgery: true, ddimer: null }, story: 'Day 9 after hip fracture repair, new hypoxemia and a tender swollen calf.' },
   preg: { l: 'Pregnant, 24 weeks', p: { ...DX0, age: 29, hr: 106, spo2: 97, gestalt: 20, pregnant: true, ddimer: 760 }, story: '24 weeks, dyspnea for three days, no leg signs, no hemoptysis. D-dimer 760.' },
 };
@@ -425,7 +425,7 @@ function RvStrain() {
 const RHC_PRE: Record<string, { l: string; v: P.RhcIn; story: string }> = {
   pah: { l: 'Idiopathic PAH', v: { ra: 11, pas: 82, pad: 34, paw: 9, co: 3.6, bsa: 1.7, hr: 84 }, story: 'A 38-year-old with a year of breathlessness and clear lungs on CT.' },
   left: { l: 'HFpEF, passive', v: { ra: 9, pas: 42, pad: 22, paw: 22, co: 5.2, bsa: 2.0, hr: 72 }, story: 'Obesity, AF and a big left atrium.' },
-  comb: { l: 'HFpEF, combined', v: { ra: 14, pas: 72, pad: 34, paw: 23, co: 4.0, bsa: 1.9, hr: 78 }, story: 'Ten years of heart failure. The vessels have remodelled too.' },
+  comb: { l: 'HFpEF, combined', v: { ra: 14, pas: 72, pad: 34, paw: 23, co: 4.0, bsa: 1.9, hr: 78 }, story: 'Ten years of heart failure. The vessels have remodeled too.' },
   flow: { l: 'High flow', v: { ra: 6, pas: 38, pad: 16, paw: 12, co: 9.5, bsa: 1.9, hr: 92 }, story: 'Cirrhosis with warm hands and a bounding pulse.' },
   normal: { l: 'Normal', v: { ra: 4, pas: 23, pad: 9, paw: 8, co: 5.4, bsa: 1.8, hr: 68 }, story: 'Referred for a high echo estimate. The catheter says otherwise.' },
 };
@@ -620,7 +620,7 @@ function PahRisk() {
 const CRISIS_STEPS = [
   { label: 'Stop the trigger and call for help', detail: 'Stop suctioning or the painful procedure. Check the airway, the tube and the nitric oxide circuit: a disconnected line is a common trigger.' },
   { label: 'Give 100% oxygen', detail: 'Oxygen is a pulmonary vasodilator and alveolar hypoxia a constrictor.' },
-  { label: 'Deepen analgesia and sedation, then paralyse if needed', detail: 'Pain and agitation raise pulmonary resistance. Watch the systemic pressure: induction can drop it and stop RV coronary flow.' },
+  { label: 'Deepen analgesia and sedation, then paralyze if needed', detail: 'Pain and agitation raise pulmonary resistance. Watch the systemic pressure: induction can drop it and stop RV coronary flow.' },
   { label: 'Ventilate to normal CO2 and correct acidosis', detail: 'PaCO2 35 to 40 mmHg with a long expiratory time. Avoid hyperventilation and high mean airway pressure.' },
   { label: 'Start or raise inhaled nitric oxide', detail: 'First-choice vasodilator in a ventilated child. It works only where gas arrives, so systemic pressure is spared.' },
   { label: 'Defend systemic pressure', detail: 'Norepinephrine or vasopressin keeps the right coronary perfused and pushes the septum back.' },

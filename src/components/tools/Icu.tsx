@@ -55,7 +55,7 @@ function Note({ tone, title, children }: { tone: Tone; title: string; children?:
   );
 }
 
-/** A labelled bar, 0-100%. */
+/** A labeled bar, 0-100%. */
 function Bar({ label, pct, color, value }: { label: string; pct: number; color: string; value?: string }) {
   return (
     <div className="min-w-0">
@@ -311,7 +311,7 @@ function GuytonTool(): ReactElement {
   const cfLine = useMemo(() => xs.map((x) => [x, C.cardiacFunction(x, base)] as [number, number]), [xs, base]);
   const pmsf = C.pmsfOf(base);
   return (
-    <Frame id="guyton" title="Venous return and cardiac function" sub="Two curves, one operating point: why the next litre stops working" src={['ic-guyton2022', 'ic-esicm2025']}>
+    <Frame id="guyton" title="Venous return and cardiac function" sub="Two curves, one operating point: why the next liter stops working" src={['ic-guyton2022', 'ic-esicm2025']}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Slider label="Stressed volume (fluid)" value={preload} min={10} max={240} step={5} unit="%" onChange={setPreload} accent={BLUE} />
         <Slider label="Venous and arterial tone" value={tone} min={20} max={250} step={5} unit="%" onChange={setTone} accent={VIOLET} hint="Norepinephrine squeezes unstressed volume into the stressed compartment" />
@@ -343,7 +343,7 @@ function GuytonTool(): ReactElement {
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <Note tone={gain < 0.3 ? 'warn' : 'ok'} title={gain < 0.3 ? 'Fluid has stopped paying' : 'Still on the steep part'}>
           {gain < 0.3
-            ? 'The operating point has climbed onto the flat part of the cardiac function curve: each litre now raises filling pressure (and lung water, and gut oedema) rather than flow. This is the physiology under the restrictive arms of CLASSIC and CLOVERS, where less fluid changed no outcome.'
+            ? 'The operating point has climbed onto the flat part of the cardiac function curve: each liter now raises filling pressure (and lung water, and gut edema) rather than flow. This is the physiology under the restrictive arms of CLASSIC and CLOVERS, where less fluid changed no outcome.'
             : 'Venous return crosses the function curve where it is steep, so a rise in stressed volume still buys output. This is what a positive leg raise detects.'}
         </Note>
         <Note tone="info" title="What each slider does to the curves">
@@ -391,7 +391,7 @@ function PressorLab(): ReactElement {
             {RECEP.filter((x) => (p.receptors[x.k] ?? 0) > 0).map((x) => (
               <Bar key={x.k} label={x.l} pct={((p.receptors[x.k] ?? 0) / 5) * 100 * (0.45 + 0.55 * frac)} color={x.k === 'a1' ? VIOLET : x.k === 'b1' ? RED : x.k === 'b2' ? GREEN : TEAL} value={'+'.repeat(p.receptors[x.k] ?? 0)} />
             ))}
-            {Object.keys(p.receptors).length === 0 && <p className="text-xs text-muted-foreground">No adrenergic receptor: methylene blue works inside the cell, on nitric-oxide signalling.</p>}
+            {Object.keys(p.receptors).length === 0 && <p className="text-xs text-muted-foreground">No adrenergic receptor: methylene blue works inside the cell, on nitric-oxide signaling.</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -450,7 +450,7 @@ function FluidTest(): ReactElement {
           {responder && !congested
             ? 'A 200-500 mL challenge over 5-10 minutes, then measure again. Fluid responsiveness is a property of every healthy circulation, so it justifies a bolus only when there is also hypoperfusion to correct.'
             : responder
-            ? 'Half of healthy people are fluid responsive. With congestion on top, the bolus buys a small rise in output at the price of lung and gut oedema. Weigh the expected benefit against the risk, which is exactly how ESICM 2025 words it, and consider a vasopressor or an inotrope instead.'
+            ? 'Half of healthy people are fluid responsive. With congestion on top, the bolus buys a small rise in output at the price of lung and gut edema. Weigh the expected benefit against the risk, which is exactly how ESICM 2025 words it, and consider a vasopressor or an inotrope instead.'
             : 'More fluid now raises filling pressure, not flow. Switch to a vasopressor for pressure, an inotrope if the pump is weak, and start thinking about removing fluid once the acute phase has passed, which SSC 2026 suggests actively.'}
         </Verdict>
       </div>
@@ -733,7 +733,7 @@ function SourceAbx(): ReactElement {
           <ul className="list-disc pl-4">{r.stop.map((x) => <li key={x}>{x}</li>)}</ul>
         </Note>
         <Note tone="warn" title="Where 2026 narrowed the net">
-          Anaerobic cover only with a risk factor, MRSA and double gram-negative cover only for high resistance risk, and empiric antifungals suggested against. Procalcitonin must not decide whether to start: that is a clinical judgement, and the biomarker helps only with stopping.
+          Anaerobic cover only with a risk factor, MRSA and double gram-negative cover only for high resistance risk, and empiric antifungals suggested against. Procalcitonin must not decide whether to start: that is a clinical judgment, and the biomarker helps only with stopping.
         </Note>
       </div>
     </Frame>
@@ -768,14 +768,14 @@ const PATIENTS: Pt[] = [
     skip: { vte: 'Enoxaparin 40 mg daily is already charted and the renal function allows it, so nothing to change.', sup: 'He is ventilated and in shock, so prophylaxis is indicated and is already running.' },
   },
   {
-    bed: 'Bed 2', who: '24 years, day 1 of ventilation for near-fatal asthma. Paralysed for the first few hours, permissive hypercapnia, no central line.',
+    bed: 'Bed 2', who: '24 years, day 1 of ventilation for near-fatal asthma. Paralyzed for the first few hours, permissive hypercapnia, no central line.',
     data: [{ label: 'pH', value: '7.21', flag: 'low' }, { label: 'PaCO2', value: '72 mmHg', flag: 'high' }, { label: 'VTE prophylaxis', value: 'none charted', flag: 'low' }, { label: 'Stress ulcer prophylaxis', value: 'none charted', flag: 'low' }, { label: 'Feeds', value: 'not started' }, { label: 'Glucose', value: '150 mg/dL' }],
     needs: {
-      vte: 'Nothing charted in a paralysed, immobile patient: enoxaparin 40 mg daily now. SSC recommends LMWH over unfractionated heparin.',
+      vte: 'Nothing charted in a paralyzed, immobile patient: enoxaparin 40 mg daily now. SSC recommends LMWH over unfractionated heparin.',
       sup: 'Invasive ventilation is the classic risk factor. REVISE cut clinically important bleeding from 3.5% to 1.0% with pantoprazole 40 mg.',
       feed: 'Start trophic enteral feeds in the first 24-48 h. Paralysis is not a reason to wait, and the gut is perfused.',
     },
-    skip: { glucose: 'Glucose 150 mg/dL sits inside the 140-200 mg/dL target: no insulin needed.', sedation: 'Deep sedation is appropriate while paralysed; the trap is leaving paralysis on after the pH recovers.' },
+    skip: { glucose: 'Glucose 150 mg/dL sits inside the 140-200 mg/dL target: no insulin needed.', sedation: 'Deep sedation is appropriate while paralyzed; the trap is leaving paralysis on after the pH recovers.' },
   },
   {
     bed: 'Bed 3', who: '81 years, day 4 after bowel resection. Extubated, thoracic epidural running, eating a little.',
@@ -803,10 +803,10 @@ const PATIENTS: Pt[] = [
   },
   {
     bed: 'Bed 5', who: '7 years, 20 kg, day 2 of ventilation for pediatric ARDS after influenza.',
-    data: [{ label: 'Hemoglobin', value: '7.4 g/dL' }, { label: 'Glucose', value: '96 mg/dL' }, { label: 'Feeds', value: 'nil by mouth 36 h', flag: 'low' }, { label: 'Sedation', value: 'midazolam infusion, no scoring tool', flag: 'low' }, { label: 'VTE prophylaxis', value: 'none charted' }],
+    data: [{ label: 'Hemoglobin', value: '7.4 g/dL' }, { label: 'Glucose', value: '96 mg/dL' }, { label: 'Feeds', value: 'nil by mouth 36 h', flag: 'low' }, { label: 'Sedation', value: 'infusion running, no score charted', flag: 'low' }, { label: 'VTE prophylaxis', value: 'none charted' }],
     needs: {
       feed: 'Thirty-six hours without feed in a stable ventilated child: start enteral feeding, and use the gut unless it is obstructed or ischemic.',
-      sedation: 'A benzodiazepine infusion with no sedation score. Score it, target light sedation, and prefer an agent other than a benzodiazepine where delirium matters.',
+      sedation: 'A sedative infusion with no score charted. Agree a target today and chart a score every shift.',
     },
     skip: {
       vte: 'Routine drug prophylaxis is not standard for a 7-year-old without a central line or thrombophilia: this is where adult reflexes mislead.',
@@ -1035,7 +1035,7 @@ function AkiRrt(): ReactElement {
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
         <Item label="Refractory fluid overload with hypoxemia" on={v.overload} onChange={set('overload')} />
         <Item label="Uremic encephalopathy, pericarditis or bleeding" on={v.uremia} onChange={set('uremia')} />
-        <Item label="Dialysable poison" on={v.toxin} onChange={set('toxin')} hint="Methanol, ethylene glycol, lithium, salicylate, metformin lactic acidosis" />
+        <Item label="Dialyzable poison" on={v.toxin} onChange={set('toxin')} hint="Methanol, ethylene glycol, lithium, salicylate, metformin lactic acidosis" />
       </div>
       <Plot w={360} h={150} x={[0, 24]} y={[0, 2]} xLabel="hours" yLabel="urine mL/kg/h" xTicks={[0, 6, 12, 18, 24]} yTicks={[0, 0.3, 0.5, 1, 1.5, 2]} title="Urine output against the KDIGO lines">
         {(sx, sy) => (

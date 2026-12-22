@@ -1217,7 +1217,7 @@ function PedsVent() {
       ? { tone: 'warn' as const, t: `Set the rate near ${newRate}/min`, b: 'Healthy lungs: aim for PaCO2 35 to 45 mmHg.' }
       : { tone: 'ok' as const, t: s.paco2 > 45 ? 'Accept this CO2' : 'Gas in range', b: s.paco2 > 45 ? 'pH is 7.20 or more. Protecting the lung matters more than a normal PaCO2.' : 'No change needed.' };
   return (
-    <Frame id="peds-vent" title="First ventilator settings for a child" sub="Choose the lung, set the breath, and read the pressures and the time to empty. One-compartment model with fixed compliance and time constant per lung type." src={['pd-palicc2', 'pd-pemvecc', 'pd-ett', 'pd-ardsnet']}>
+    <Frame id="peds-vent" title="First ventilator settings for a child" sub="Choose the lung, set the breath, and read the pressures and the time to empty. One-compartment model with fixed compliance and time constant per lung type." src={['pd-palicc2', 'pd-pemvecc', 'pd-ardsnet']}>
       <Chips label="Start from" onPick={(k) => setS(VT_PRE[k])} items={[{ v: 'normal', l: 'Healthy lungs' }, { v: 'pards', l: 'PARDS' }, { v: 'asthma', l: 'Asthma, set well' }, { v: 'stack', l: 'Asthma, breath stacking' }]} />
       <div className="mt-3 grid gap-4 md:grid-cols-2">
         <div className="min-w-0 space-y-3">
@@ -1231,12 +1231,11 @@ function PedsVent() {
             <Slider label="PEEP" value={s.peep} min={0} max={18} unit=" cm H2O" onChange={(x) => set('peep', x)} />
             <Slider label="FiO2" value={s.fio2} min={0.21} max={1} step={0.01} onChange={(x) => set('fio2', x)} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             <Stat label="Tidal volume" value={`${Math.round(s.vt * s.kg)} mL`} />
             <Stat label="I:E" value={`1:${m.ie}`} />
-            <Stat label="Cuffed tube" value={s.ageY >= 1 ? `${P.cuffedTube(Math.min(s.ageY, 12)).toFixed(1)}${s.ageY > 12 ? '+' : ''} mm` : '3.5 mm'} />
           </div>
-          <p className="text-xs text-muted-foreground">Tube: 3.5 + age/4 (1 to 12 years); under 1 year start near 3.5 mm, with half a size smaller open. Spontaneous rate at this age is {P.vitalBand(s.ageY).rr.join(' to ')}/min. Weight means predicted or ideal weight.</p>
+          <p className="text-xs text-muted-foreground">Spontaneous rate at this age is {P.vitalBand(s.ageY).rr.join(' to ')}/min. Weight means predicted or ideal weight.</p>
         </div>
         <div className="min-w-0 space-y-3">
           <Plot x={[0, P.r1(2 * m.cycle)]} y={[0, vMax]} xTicks={[0, P.r1(m.cycle), P.r1(2 * m.cycle)]} yTicks={[0, vMax / 2, vMax]} xLabel="Time (s)" yLabel="mL/kg above rest" title="Lung volume over two breaths" h={190}>
@@ -1534,7 +1533,6 @@ function RdsPlan() {
   const set = <K extends keyof RdsState>(k: K, v: RdsState[K]) => { setS((p) => ({ ...p, [k]: v })); setDosed(false); };
   const r = P.rdsPlan({ gaWk: s.ga, weightKg: s.kg, cpap: s.cpap, fio2: s.fio2, ageH: s.ageH, intubated: s.tube, lusPoor: s.lus });
   const open = P.clamp(0.92 - (s.fio2 - 0.21) * 1.7 + (s.cpap - 6) * 0.05 + (dosed ? 0.45 : 0), 0.12, 1);
-  const t = P.neoTube(s.kg);
   return (
     <Frame id="rds-plan" title="RDS planner: CPAP, surfactant and caffeine" sub="European consensus, 2025 update. Move the infant on the map; the shaded corner is where surfactant is due." src={['pd-rds2025', 'pd-curosurf', 'pd-lisa-coch']}>
       <Chips label="Infants" onPick={(k) => { setS(RDS_PRE[k]); setDosed(false); }} items={[{ v: 'lisa', l: '29 wk, FiO2 0.35' }, { v: 'low', l: '31 wk, doing well' }, { v: 'pressure', l: 'Too little pressure' }, { v: 'micro', l: '25 wk, first hour' }]} />
@@ -1582,7 +1580,6 @@ function RdsPlan() {
               <li>Start FiO2 at birth: <b>{r.startFio2}</b> (Europe); AHA/AAP {P.nrpFio2(s.ga)}</li>
               <li>{r.caffeine ? <>Caffeine citrate: <b>{r.cafLoad} mg</b>, then {r.cafMaint[0]} to {r.cafMaint[1]} mg/day</> : 'Caffeine: for apnea only at 32 weeks or more'}</li>
               <li>{s.ga < 28 ? 'SpO2 90 to 94%, alarms 89 and 95%' : 'Wean oxygen as soon as saturation allows'}</li>
-              <li>If a tube is needed: {t.size.toFixed(1)} mm, {t.depth} cm at the lip <Cite ids={['pd-msd-nrp']} /></li>
             </ul>
           </Panel>
           <p className="text-xs text-muted-foreground">The US poractant label covers dosing through an endotracheal tube; the thin-catheter route is guideline practice, with less death or BPD than tube dosing (risk ratio 0.59).</p>

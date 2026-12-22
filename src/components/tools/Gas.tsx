@@ -357,7 +357,7 @@ function VqLab() {
               )}
             </Plot>
           )}
-          <p className="text-xs text-muted-foreground">{view === 'iso' ? 'Red: this lung. Lines assume PaCO2 40 and an arteriovenous difference of 5 mL/dL. Above 30% shunt, FiO2 hardly matters.' : 'Blue: the units. Red: mixed arterial blood, pulled towards the venous end because low units give most of the blood.'}</p>
+          <p className="text-xs text-muted-foreground">{view === 'iso' ? 'Red: this lung. Lines assume PaCO2 40 and an arteriovenous difference of 5 mL/dL. Above 30% shunt, FiO2 hardly matters.' : 'Blue: the units. Red: mixed arterial blood, pulled toward the venous end because low units give most of the blood.'}</p>
         </div>
       </div>
     </Frame>
@@ -844,7 +844,7 @@ function O2Device() {
   ];
   const v: { tone: Tone; t: string; b: string } = who === 'co' && dev !== 'nrb' ? { tone: 'stop', t: 'Carbon monoxide: use a reservoir mask at 15 L/min', b: 'The oximeter reads carboxyhemoglobin as oxygenated, so a normal SpO2 means nothing here.' }
     : who === 'co2' && o.fio2 > 0.32 ? { tone: 'stop', t: `${pct(o.fio2)} is too much for a patient at risk of hypercapnia`, b: 'Start with a 24% Venturi at 2-3 L/min or a 28% Venturi at 4 L/min, aim for 88-92%, and repeat the gas in 30-60 minutes. If the patient is critically hypoxemic, give high oxygen first and titrate down.' }
-      : short ? { tone: 'warn', t: `Set to ${pct(promised)}, delivers about ${pct(o.fio2)}`, b: `Peak inspiratory demand is ${n0(o.peak)} L/min and the device supplies ${n0(o.supply)}. The missing gas is room air. ${dev === 'venturi' ? 'Raise the oxygen flow by up to 50% when the rate is above 30, or change to high flow.' : 'Raise the flow towards 60 L/min.'}` }
+      : short ? { tone: 'warn', t: `Set to ${pct(promised)}, delivers about ${pct(o.fio2)}`, b: `Peak inspiratory demand is ${n0(o.peak)} L/min and the device supplies ${n0(o.supply)}. The missing gas is room air. ${dev === 'venturi' ? 'Raise the oxygen flow by up to 50% when the rate is above 30, or change to high flow.' : 'Raise the flow toward 60 L/min.'}` }
         : promised !== null ? { tone: 'ok', t: `Delivers the ${pct(promised)} it claims`, b: `Supply of ${n0(o.supply)} L/min covers most of a peak demand of ${n0(o.peak)} L/min.` }
           : { tone: 'info', t: `About ${pct(o.fio2)} in this patient`, b: `${D.note} The same setting gives a different FiO2 when the breathing changes: slide the rate and watch.` };
   return (
@@ -921,7 +921,7 @@ function O2Device() {
 }
 
 /* ───────────── support picker */
-type CauseId = 'copd' | 'edema' | 'denovo' | 'immuno' | 'asthma' | 'exthigh' | 'extlow' | 'extfail' | 'postop' | 'preox' | 'pall' | 'bronch';
+type CauseId = 'copd' | 'edema' | 'denovo' | 'immuno' | 'asthma' | 'exthigh' | 'extlow' | 'extfail' | 'postop' | 'pall' | 'bronch';
 type Rec = 3 | 2 | 0 | -1 | -2;
 const REC: Record<Rec, { l: string; hue: string }> = { 3: { l: 'Strong, for', hue: GREEN }, 2: { l: 'Conditional, for', hue: TEAL }, 0: { l: 'No recommendation', hue: 'hsl(220 10% 55%)' }, [-1]: { l: 'Conditional, against', hue: AMBER }, [-2]: { l: 'Advised against', hue: RED } };
 interface CauseRow { l: string; hf: Rec; cp: Rec; ni: Rec; first: string; say: string; start: string; ids: string[] }
@@ -935,7 +935,6 @@ const CAUSE: Record<CauseId, CauseRow> = {
   extlow: { l: 'Just extubated, usual risk', hf: 2, cp: 0, ni: 2, first: 'High flow (or NIV)', say: 'ATS 2026: high flow or NIV over standard oxygen after extubation in the ICU. Conditional, moderate certainty.', start: 'High flow is the simpler choice for comfort and secretions.', ids: ['gx-ats2026'] },
   extfail: { l: 'Failing after extubation', hf: 0, cp: 0, ni: -1, first: 'Prepare to reintubate', say: 'ERS/ATS 2017 suggests against NIV for established respiratory failure after extubation: it delays the tube.', start: 'Find the cause (edema, stridor, secretions, weakness) while you set up for intubation.', ids: ['gx-ersats2017'] },
   postop: { l: 'After surgery', hf: 0, cp: 2, ni: 2, first: 'CPAP or bilevel NIV', say: 'ERS/ATS 2017 suggests NIV for postoperative respiratory failure (conditional, moderate). Collapse and low lung volumes are the target, so pressure matters.', start: 'Ask the surgeon first after esophageal or gastric surgery: recent upper GI surgery is a relative contraindication.', ids: ['gx-ersats2017', 'gx-s2k2023'] },
-  preox: { l: 'Preoxygenation to intubate', hf: 3, cp: 0, ni: 3, first: 'High flow or facemask NIV', say: 'ATS 2026: either one over standard oxygen, strong recommendation, moderate certainty, with no preference between them.', start: 'High flow can stay on during laryngoscopy; NIV recruits more in obesity or shunt.', ids: ['gx-ats2026'] },
   pall: { l: 'Palliative, not for intubation', hf: 0, cp: 0, ni: 2, first: 'Offer NIV for breathlessness', say: 'ERS/ATS 2017 suggests NIV for dyspnea in end-stage disease (conditional, moderate). Comfort is the outcome, not the gas.', start: 'Agree the goal with the patient. Stop if the mask is worse than the breathlessness.', ids: ['gx-ersats2017'] },
   bronch: { l: 'Infant with bronchiolitis', hf: 2, cp: 2, ni: 0, first: 'Low-flow oxygen first, then high flow', say: 'PARIS: high flow cut escalation from 23% to 12% but not ICU admission or intubation, so it is rescue after low-flow oxygen. FIRST-ABC: high flow was non-inferior to CPAP for time to liberation. These are trial results, not graded recommendations.', start: '', ids: ['gx-paris2018', 'gx-firstabc2022'] },
 };
@@ -985,7 +984,7 @@ function SupportPicker() {
     ids = ['gx-s2k2023', 'gx-btsics2016'];
     const reason = [...hard.map((k) => STOPS[k].l.toLowerCase()), ...(comaHard ? ['coma that is not explained by CO2'] : [])].join(', ');
     if (cause === 'pall') { tone = 'stop'; title = 'No mask: treat breathlessness another way'; why = `Absolute contraindication: ${reason}. The ceiling of care excludes a tube, so the plan is comfort.`; start = 'Tell the patient and family what is happening and stay with symptom control.'; }
-    else { tone = 'stop'; title = 'Intubate: a mask is contraindicated'; why = `Absolute contraindication: ${reason}. Pressure through a mask will not work or will harm.`; start = 'Preoxygenate, call the most experienced operator, and secure the airway now.'; }
+    else { tone = 'stop'; title = 'Intubate: a mask is contraindicated'; why = `Absolute contraindication: ${reason}. Pressure through a mask will not work or will harm.`; start = 'Call the most experienced operator to secure the airway now.'; }
   } else if (pump && !hyper) { tone = 'info'; title = 'Not hypercapnic: controlled oxygen'; why = acid ? 'PaCO2 is not raised, so this acidemia is metabolic. A ventilator does not treat it.' : 'There is no hypercapnia to ventilate away. Treat the exacerbation.'; start = 'Oxygen to SpO2 88-92% by 24% or 28% Venturi and a repeat gas in 30-60 minutes.'; }
   else if (pump && !acid) { tone = 'info'; title = 'Hypercapnia without acidemia: no NIV yet'; why = 'ERS/ATS 2017 suggests against NIV here (conditional, low certainty). The kidney has compensated.'; start = 'Oxygen to 88-92%, treat the cause, and repeat the gas in 30-60 minutes: start NIV if pH reaches 7.35 or below.'; ids = ['gx-ersats2017', 'gx-bts2017']; }
   else if (cause === 'denovo' && hyper && acid) { tone = 'warn'; title = 'Hypercapnia in a lung failure: NIV trial or tube'; why = 'High flow does not reliably clear CO2. A rising PaCO2 in de novo failure means the patient is tiring.'; start = 'A supervised NIV trial in the ICU, judged at 1 hour by gas and HACOR, with the tube ready.'; }
@@ -1039,10 +1038,10 @@ function SupportPicker() {
 type Hr = 2 | 6 | 12;
 const HRS: Hr[] = [2, 6, 12];
 interface RoxPt { s: number; f: number; r: number }
-type RoxId = 'win' | 'grey' | 'fail' | 'trick';
+type RoxId = 'win' | 'gray' | 'fail' | 'trick';
 const ROXP: Record<RoxId, { l: string; t: string; v: Record<Hr, RoxPt> }> = {
   win: { l: 'Settling', t: 'Pneumonia on 50 L/min: rate and FiO2 both falling.', v: { 2: { s: 93, f: 0.6, r: 30 }, 6: { s: 94, f: 0.5, r: 27 }, 12: { s: 95, f: 0.4, r: 24 } } },
-  grey: { l: 'Grey zone', t: 'Holding, not improving.', v: { 2: { s: 92, f: 0.7, r: 31 }, 6: { s: 92, f: 0.7, r: 31 }, 12: { s: 93, f: 0.7, r: 30 } } },
+  gray: { l: 'Gray zone', t: 'Holding, not improving.', v: { 2: { s: 92, f: 0.7, r: 31 }, 6: { s: 92, f: 0.7, r: 31 }, 12: { s: 93, f: 0.7, r: 30 } } },
   fail: { l: 'Failing', t: 'The saturation is held only by turning up the oxygen.', v: { 2: { s: 92, f: 0.7, r: 32 }, 6: { s: 92, f: 0.85, r: 34 }, 12: { s: 91, f: 1, r: 36 } } },
   trick: { l: 'Tiring', t: 'ROX rises at 12 h because the rate falls. Look at the patient before you believe it.', v: { 2: { s: 91, f: 0.8, r: 36 }, 6: { s: 91, f: 0.9, r: 38 }, 12: { s: 90, f: 0.9, r: 20 } } },
 };
@@ -1059,10 +1058,10 @@ function RoxTracker() {
   const falling = prev !== null && cur < prev - 0.15;
   const rateDrop = hrs.length > 1 && v[hrs[hrs.length - 2]].r - v[last].r >= 10 && v[last].f >= v[hrs[hrs.length - 2]].f - 0.05;
   const Y = 12;
-  const col = { ok: GREEN, grey: AMBER, fail: RED };
+  const col = { ok: GREEN, gray: AMBER, fail: RED };
   const res: { tone: Tone; t: string; b: string } = rateDrop ? { tone: 'stop', t: `ROX ${n2(cur)}, but the rate fell by ${v[hrs[hrs.length - 2]].r - v[last].r} with no less oxygen`, b: 'That pattern is fatigue until proven otherwise. Check consciousness, chest movement and PaCO2 now.' }
     : band === 'ok' ? { tone: 'ok', t: `ROX ${n2(cur)} at ${last} h: low risk of intubation`, b: `At or above 4.88. ${last < 12 ? 'Measure again at the next time point.' : 'Wean FiO2 first, then flow.'}${falling ? ' It is falling, so shorten the interval.' : ''}` }
-      : band === 'grey' ? { tone: 'warn', t: `ROX ${n2(cur)} at ${last} h: undecided`, b: `Between ${G.ROX_FAIL[last]} and 4.88 the index does not settle it. Repeat it, and look at effort and trend${falling ? '; it is falling, so get ready to intubate' : ''}.` }
+      : band === 'gray' ? { tone: 'warn', t: `ROX ${n2(cur)} at ${last} h: undecided`, b: `Between ${G.ROX_FAIL[last]} and 4.88 the index does not settle it. Repeat it, and look at effort and trend${falling ? '; it is falling, so get ready to intubate' : ''}.` }
         : { tone: 'stop', t: `ROX ${n2(cur)} at ${last} h: predicts failure`, b: `Below ${G.ROX_FAIL[last]}. Bring the intubation decision forward: late intubation after failed high flow is the harm to avoid.` };
   return (
     <Frame id="rox-tracker" title="ROX tracker: is high flow working?" sub="(SpO2 / FiO2) divided by respiratory rate, read against thresholds that rise with time." src={['gx-rox2019', 'gx-ats2026']}>
@@ -1123,10 +1122,10 @@ const NIV0: Record<G.NivLung, NivState> = {
 };
 type Trouble = 'co2' | 'o2' | 'leak' | 'sync';
 const FIX: Record<Trouble, { l: string; steps: string[]; act: string }> = {
-  co2: { l: 'CO2 stays high', steps: ['Check leak and synchrony first: lost pressure ventilates nobody.', 'Raise IPAP by 2-4 cmH2O every 5-10 minutes (EPAP unchanged) towards 6-8 mL/kg, peak 30 or less.', 'Lower FiO2 if SpO2 is above 92%.', 'Add a backup rate.'], act: 'Raise IPAP by 4' },
+  co2: { l: 'CO2 stays high', steps: ['Check leak and synchrony first: lost pressure ventilates nobody.', 'Raise IPAP by 2-4 cmH2O every 5-10 minutes (EPAP unchanged) toward 6-8 mL/kg, peak 30 or less.', 'Lower FiO2 if SpO2 is above 92%.', 'Add a backup rate.'], act: 'Raise IPAP by 4' },
   o2: { l: 'Oxygen stays low', steps: ['Raise EPAP by 2 and IPAP by 2, so pressure support stays the same and lung is recruited.', 'Then raise FiO2.', 'Look for the reason: secretions, pneumothorax, wrong diagnosis.'], act: 'Raise EPAP and IPAP by 2' },
   leak: { l: 'Large leak', steps: ['Refit, then change the size or type of mask. Do not only tighten the straps.', 'Lower the peak pressure if the mask lifts off.', 'Leak causes auto-triggering and predicts failure.'], act: 'Refit the mask' },
-  sync: { l: 'Fighting the ventilator', steps: ['Look for leak first.', 'In COPD, efforts that do not trigger mean intrinsic PEEP: bring EPAP up towards it.', 'Shorten inspiratory time if the patient is exhaling against pressure.', 'Treat pain and fear; coach the breathing.'], act: 'Raise EPAP by 2' },
+  sync: { l: 'Fighting the ventilator', steps: ['Look for leak first.', 'In COPD, efforts that do not trigger mean intrinsic PEEP: bring EPAP up toward it.', 'Shorten inspiratory time if the patient is exhaling against pressure.', 'Treat pain and fear; coach the breathing.'], act: 'Raise EPAP by 2' },
 };
 function NivTitrator() {
   const [s, setS] = useState<NivState>(NIV0.copd);
