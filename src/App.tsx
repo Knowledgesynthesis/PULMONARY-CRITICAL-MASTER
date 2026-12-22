@@ -5,6 +5,7 @@ import Home from '@/pages/Home';
 
 const Learn = lazy(() => import('@/pages/Learn'));
 const LearnTopic = lazy(() => import('@/pages/LearnTopic'));
+const NotePage = lazy(() => import('@/pages/NotePage'));
 const Cases = lazy(() => import('@/pages/Cases'));
 const CasePage = lazy(() => import('@/pages/CasePage'));
 const Practice = lazy(() => import('@/pages/Practice'));
@@ -27,6 +28,8 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/learn" element={<Learn />} />
+            <Route path="/learn/intubation" element={<NotePage id="intubation" />} />
+            <Route path="/learn/sedation" element={<NotePage id="sedation" />} />
             <Route path="/learn/:id" element={<LearnTopic />} />
             <Route path="/cases" element={<Cases />} />
             <Route path="/cases/:id" element={<CasePage />} />

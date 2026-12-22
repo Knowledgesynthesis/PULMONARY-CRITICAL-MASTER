@@ -1,14 +1,19 @@
-# Neuro Master
+# Pulmonary Critical Master
 
-Interactive neurology for students, residents and clinicians, checked against primary sources in December 2026.
+Interactive pulmonary and critical care medicine for students, residents and clinicians, checked against primary sources in December 2026.
 
-**Live:** https://neuro-master.vercel.app
+**Live:** https://pulmonary-critical-master.vercel.app
 
 ## What is inside
-- 30 topics in 9 pillars: localization (lesion localization, spinal cord and roots, cranial nerves, eyes and pupils), stroke and bleeds (acute ischemic stroke, stroke syndromes, TIA and secondary prevention, intracerebral hemorrhage, subarachnoid hemorrhage, cerebral venous thrombosis), seizures (classification and EEG, status epilepticus, epilepsy treatment), neuroimmunology (multiple sclerosis, NMOSD and MOGAD), neuromuscular (Guillain-Barre syndrome, myasthenia gravis, nerve, muscle and motor neuron disease), CNS infection (meningitis, encephalitis), cognition and movement (delirium, dementia, Parkinson disease and tremor), headache and neurocritical care (headache, intracranial pressure, coma and brain death, head injury) and child neurology (febrile seizures, epilepsy syndromes, the floppy infant, pediatric head injury).
-- 123 interactive tools: a neuraxis lesion localizer, spinal cord cross-section syndromes, dermatome map and ISNCSCI grader, eye-movement and visual-field simulators, NIHSS, thrombolysis and thrombectomy selectors, ASPECTS and CT perfusion mismatch, vascular territory and brainstem syndrome maps, ABC/2 and anticoagulant reversal, SAH grades and the vasospasm course, a running status epilepticus clock, a generated EEG with 10 patterns, the 2024 McDonald and IPND/MOGAD engines, nerve conduction and repetitive stimulation traces, EGRIS and mEGOS, a CSF interpreter and empiric antibiotic builder, CAM and 4AT, biomarker staging and anti-amyloid eligibility, the levodopa therapeutic window, ICHD-3 classifier, the Monro-Kellie curve and ICP waveform, GCS/FOUR, a brain death checklist and apnea test, CT head rules, PECARN and pediatric head circumference.
-- 300 board-style questions, 60 branching cases, 433 flashcards and a formulas page.
+- 31 topics in 10 pillars: gas exchange (respiratory failure, blood gases, oxygen, high flow and NIV), ventilator (basics and waveforms, alarms and asynchrony, liberation), ARDS and ECMO, asthma and COPD attacks, lung infection (community, hospital and ventilator pneumonia, respiratory viruses, TB infection and disease, NTM and fungi), pulmonary vascular (PE diagnosis, pulmonary hypertension), pleura and bleeding (effusion, pneumothorax, hemoptysis), sleep and hypoventilation, shock and ICU care (shock, sepsis, the daily bundle) and children (bronchiolitis, the upper airway, pediatric ARDS, newborn lung disease).
+- 118 interactive tools, among them a six-step blood gas engine with an acid-base map, a V/Q lab, a running ventilator with pressure, flow and volume traces, an asynchrony lab, the ARDSNet protocol, an ECMO circuit, a PE workup that compares every rule, a right heart catheter reader, TB regimens on a timeline, a lung ultrasound lab, a three-chamber chest drain, Guyton curves, SOFA-2 and Phoenix scores, and newborn chest films.
+- 276 board-style questions, 62 branching cases, 378 flashcards and a formulas page.
 - Every fact links to its source; the Sources page lists what was read only as an abstract or summary.
+
+## Your own notes
+The Intubation and Sedation pages hold guideline links and a space for the author's text. Edit these files; the page updates with the next deploy:
+- `src/content/notes/intubation.md`
+- `src/content/notes/sedation.md`
 
 ## Develop
 ```

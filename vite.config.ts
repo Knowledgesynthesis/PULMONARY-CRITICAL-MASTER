@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'Pulmonary Critical Master',
         short_name: 'PulmCritical',
-        description: 'Respiratory failure, blood gases, ventilation, airway, ARDS, asthma and COPD attacks, pneumonia, TB, pulmonary embolism, pleural disease, sleep apnea, shock, sepsis and pediatric lung emergencies: interactive and checked against primary sources.',
+        description: 'Respiratory failure, blood gases, ventilation, ARDS and ECMO, asthma and COPD attacks, pneumonia, TB, pulmonary embolism workup, pulmonary hypertension, pleural disease, sleep apnea, shock, sepsis and pediatric lung disease: interactive and checked against primary sources.',
         theme_color: '#075985',
         background_color: '#0b1220',
         display: 'standalone',

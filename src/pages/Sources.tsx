@@ -1,4 +1,6 @@
 import { NOT_CONFIRMED, SOURCES } from '@/content/sources';
+import { Link } from 'react-router-dom';
+import { ELSEWHERE, NOTES } from '@/content/notes';
 import { useProgress } from '@/store/progress';
 import { Button } from '@/components/ui/Button';
 
@@ -16,11 +18,18 @@ export default function Sources() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Sources and how they were checked</h1>
-        <p className="mt-1 text-muted-foreground">Criteria, thresholds, doses and formulas were checked in December 2026 against the guideline, consensus statement, trial or FDA label they come from (AHA/ASA, AAN, ESO, ILAE, AES, EAN/PNS, IDSA, NICE, ICHD-3, MDS, the Alzheimer's Association, Brain Trauma Foundation, AAP, the McDonald, IPND and MOGAD criteria, and FDA labels). Every fact links to its source. An asterisk marks one of the {partial} sources read only as an abstract, summary or secondary quote.</p>
+        <p className="mt-1 text-muted-foreground">Criteria, thresholds, doses and formulas were checked in December 2026 against the guideline, consensus statement, trial or FDA label they come from (ATS, ERS, BTS, CHEST, SCCM, ESICM, GINA, GOLD, IDSA, CDC, WHO, AHA/ACC, ESC, AASM, ELSO, PALICC-2, AAP, the European RDS consensus, NICE, Cochrane and FDA labels). Every fact links to its source. An asterisk marks one of the {partial} sources read only as an abstract, summary or secondary quote.</p>
       </div>
       <section className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-4">
         <h2 className="font-semibold">Not confirmed in full text</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{NOT_CONFIRMED.map((x) => <li key={x}>{x}</li>)}</ul>
+      </section>
+      <section className="rounded-2xl border p-4 text-sm">
+        <h2 className="font-semibold">Not covered here</h2>
+        <ul className="mt-2 space-y-1.5">
+          {NOTES.map((n) => <li key={n.id}>{n.name}: guideline links only, on <Link to={`/learn/${n.id}`} className="font-medium text-primary hover:underline">its own page</Link>.</li>)}
+          {Object.values(ELSEWHERE).map((e) => <li key={e.text}>{e.text} {e.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">{l.label}</a>)}</li>)}
+        </ul>
       </section>
       <section>
         <h2 className="mb-2 font-semibold">{sorted.length} sources</h2>

@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, ArrowRight, Lightbulb } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, ExternalLink, Lightbulb } from 'lucide-react';
 import { TOPIC, TOPICS } from '@/content/topics';
 import { QUESTIONS } from '@/content/questions';
 import { CASES } from '@/content/cases';
+import { ELSEWHERE } from '@/content/notes';
 import { TOOLS } from '@/components/tools';
 import { useProgress } from '@/store/progress';
 import { Card } from '@/components/ui/Card';
@@ -24,6 +25,7 @@ export default function LearnTopic() {
   const i = TOPICS.findIndex((x) => x.id === t.id);
   const next = TOPICS[i + 1];
   const accent = `hsl(${t.hue} 65% 45%)`;
+  const other = ELSEWHERE[t.id];
   return (
     <div className="space-y-7">
       <Link to="/learn" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All topics</Link>
@@ -45,6 +47,13 @@ export default function LearnTopic() {
           ))}
         </ol>
       </Card>
+
+      {other && (
+        <p className="rounded-xl border p-3 text-sm">
+          {other.text}{' '}
+          {other.links.map((l) => <a key={l.url} href={l.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">{l.label} <ExternalLink className="h-3.5 w-3.5" aria-hidden /></a>)}
+        </p>
+      )}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Try it</h2>
