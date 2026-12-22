@@ -186,7 +186,7 @@ function Shock2x2(): ReactElement {
     : 'Measure before you treat: filling pressures, an echo and a lactate will tell you which tank, pump or pipe has failed.';
 
   return (
-    <Frame id="shock-2x2" title="The live circulation" sub="Move preload, pump, pipes and obstruction and watch the whole bedside picture answer" src={['ic-esicm2025', 'ic-statpearls-pressors', 'ic-hemo-card']}>
+    <Frame id="shock-2x2" title="The live circulation" sub="Move preload, pump, pipes and obstruction and watch the whole bedside picture answer" src={['ic-esicm2025', 'ic-statpearls-pressors', 'ic-hemo-card', 'ic-scai']}>
       <Segmented value={mode} onChange={(v) => { setMode(v); setGuess(null); }} label="Mode" options={[{ v: 'model', l: 'Build a state' }, { v: 'quiz', l: 'Name that shock' }]} />
       {mode === 'model' && (
         <div className="mt-3">
@@ -378,7 +378,7 @@ function PressorLab(): ReactElement {
     : id === 'dopamine' ? 'Prefer norepinephrine: SOAP II found twice the arrhythmias and more deaths in cardiogenic shock.'
     : 'Check G6PD status and serotonergic drugs before giving it, and treat it as rescue only.';
   return (
-    <Frame id="pressor-lab" title="Vasoactive laboratory" sub="Receptors, dose range, pump rate and what each drug does to the numbers" src={['ic-statpearls-pressors', 'ic-ne-label', 'ic-epi-label', 'ic-vaso-label', 'ic-phenyl-label', 'ic-dobut-label', 'ic-milrinone-label', 'ic-giapreza']}>
+    <Frame id="pressor-lab" title="Vasoactive laboratory" sub="Receptors, dose range, pump rate and what each drug does to the numbers" src={['ic-statpearls-pressors', 'ic-ne-label', 'ic-epi-label', 'ic-vaso-label', 'ic-phenyl-label', 'ic-dobut-label', 'ic-milrinone-label', 'ic-giapreza', 'ic-periph']}>
       <Chips label="Drug" active={id} onPick={setId} items={C.PRESSORS.map((x) => ({ v: x.id, l: x.name }))} />
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Slider label={`Dose (${p.unit})`} value={d} min={p.low} max={p.high} step={p.step} onChange={setDose} accent={RED} hint={`Label or usual range ${p.low}-${p.high} ${p.unit}`} />
@@ -428,7 +428,7 @@ function FluidTest(): ReactElement {
   const v = C.frValidity(test, c);
   const upd = (k: keyof C.FrContext) => (val: boolean) => setC((p) => ({ ...p, [k]: val }));
   return (
-    <Frame id="fluid-test" title="Will this patient answer fluid?" sub="Pick the test, then check it is allowed to answer" src={['ic-esicm2025', 'ic-plr-meta', 'ic-classic', 'ic-clovers']}>
+    <Frame id="fluid-test" title="Will this patient answer fluid?" sub="Pick the test, then check it is allowed to answer" src={['ic-esicm2025', 'ic-plr-meta', 'ic-classic', 'ic-clovers', 'ic-andromeda2']}>
       <Segmented value={test} onChange={setTest} label="Test at the bedside" options={FR_TESTS} />
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <Item label="Breathing spontaneously" on={c.spontaneous} onChange={upd('spontaneous')} hint="Any trigger effort, pressure support or no ventilator" />
@@ -750,7 +750,7 @@ const BUNDLE: { id: string; label: string; hint: string }[] = [
   { id: 'vte', label: 'VTE prophylaxis', hint: 'LMWH unless contraindicated' },
   { id: 'sup', label: 'Stress ulcer prophylaxis', hint: 'Only with a risk factor; stop when it goes' },
   { id: 'glucose', label: 'Glucose', hint: 'Insulin from 180 mg/dL, target 140-200' },
-  { id: 'lines', label: 'Lines and tubes', hint: 'Does each one still earn its place today?' },
+  { id: 'lines', label: 'Lines and tubes', hint: 'Does each one still earn its place today? Head of bed 30-45 degrees' },
   { id: 'mobility', label: 'Mobility and delirium', hint: 'Out of bed, orientation, sleep' },
   { id: 'abx', label: 'Antimicrobial review', hint: 'Narrow, shorten, or stop' },
 ];
@@ -842,7 +842,7 @@ function IcuRounds(): ReactElement {
   const next = () => { setI((k) => (k + 1) % PATIENTS.length); setPicked(new Set()); setChecked(false); };
   const reset = () => { setI(0); setPicked(new Set()); setChecked(false); setTally({ found: 0, missed: 0, extra: 0 }); };
   return (
-    <Frame id="icu-rounds" title="Morning rounds: the day board" sub="Six beds. Mark what needs changing today, then see what the bundle says" src={['ic-fasthug', 'ic-padis2025', 'ic-sup2024', 'ic-revise', 'ic-ssc2026', 'ic-glucose2024', 'ic-halfpint', 'ic-balance', 'ic-clabsi2022']}>
+    <Frame id="icu-rounds" title="Morning rounds: the day board" sub="Six beds. Mark what needs changing today, then see what the bundle says" src={['ic-fasthug', 'ic-padis2025', 'ic-sup2024', 'ic-revise', 'ic-ssc2026', 'ic-glucose2024', 'ic-halfpint', 'ic-balance', 'ic-clabsi2022', 'ic-shea2022']}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
           {PATIENTS.map((p, k) => (
@@ -907,7 +907,7 @@ function FeedCalc(): ReactElement {
   const f = C.feeding({ kg, cm, male, icuDay: day, refeedRisk: refeed, propofolMlPerHr: propofol, formulaKcalPerMl: kcalMl, proteinPerL: proteinL, neDose: ne });
   const shortfall = f.proteinDelivered < f.proteinLow;
   return (
-    <Frame id="feed-calc" title="Feeding the critically ill" sub="Weight basis, calorie and protein target, pump rate, and the calories hidden in the sedation" src={['ic-aspen2022', 'ic-espen2023', 'ic-nutrirea3', 'ic-effort', 'ic-obesity-nutr', 'ic-propofol', 'ic-aspen-refeed']}>
+    <Frame id="feed-calc" title="Feeding the critically ill" sub="Weight basis, calorie and protein target, pump rate, and the calories hidden in the sedation" src={['ic-aspen2022', 'ic-espen2023', 'ic-wisch2023', 'ic-nutrirea3', 'ic-effort', 'ic-obesity-nutr', 'ic-propofol', 'ic-aspen-refeed']}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Slider label="Weight" value={kg} min={30} max={200} step={1} unit=" kg" onChange={setKg} accent={BLUE} />
         <Slider label="Height" value={cm} min={140} max={205} step={1} unit=" cm" onChange={setCm} accent={BLUE} />
@@ -925,7 +925,7 @@ function FeedCalc(): ReactElement {
         <Stat label="BMI" value={n1(f.bmi)} />
         <Stat label={`Weight used (${f.basis.split(',')[0]})`} value={`${n0(f.weight)} kg`} />
         <Stat label="Energy target" value={`${f.kcalGoal} kcal/day`} tone={GREEN} />
-        <Stat label={`Protein target`} value={`${n0(f.proteinLow)}-${n0(f.proteinHigh)} g/day`} />
+        <Stat label="Protein target" value={Math.round(f.proteinLow) === Math.round(f.proteinHigh) ? `${n0(f.proteinLow)} g/day` : `${n0(f.proteinLow)}-${n0(f.proteinHigh)} g/day`} />
         <Stat label="Propofol calories" value={`${f.propofolKcal} kcal/day`} tone={f.propofolKcal > 300 ? AMBER : undefined} />
         <Stat label="Left for the feed" value={`${f.fromFeed} kcal`} />
         <Stat label="Pump rate" value={`${n1(f.rate)} mL/h`} tone={BLUE} />
@@ -978,7 +978,7 @@ function TransfuseTool(): ReactElement {
   const r = C.transfuse(v);
   const set = <K extends keyof C.TransfuseIn>(k: K) => (val: C.TransfuseIn[K]) => setV((p) => ({ ...p, [k]: val }));
   return (
-    <Frame id="transfuse" title="Transfuse, or wait?" sub="Thresholds by patient and procedure, with the trial behind each one" src={['ic-aabb2023', 'ic-aabb-plt2025', 'ic-mint', 'ic-train', 'ic-hemotion', 'ic-tripicu', 'ic-pacer']}>
+    <Frame id="transfuse" title="Transfuse, or wait?" sub="Thresholds by patient and procedure, with the trial behind each one" src={['ic-aabb2023', 'ic-aabb-ami2025', 'ic-aabb-plt2025', 'ic-mint', 'ic-train', 'ic-hemotion', 'ic-tripicu', 'ic-pacer']}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Slider label="Hemoglobin" value={v.hb} min={4} max={12} step={0.1} unit=" g/dL" onChange={set('hb')} accent={RED} />
         <Slider label="Platelets" value={v.platelets} min={2} max={160} step={1} unit=" x10^3/uL" onChange={set('platelets')} accent={AMBER} />

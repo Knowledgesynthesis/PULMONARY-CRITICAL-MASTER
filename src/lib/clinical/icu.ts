@@ -103,7 +103,10 @@ export function hemodynamics(input: Partial<HemoIn> = {}): HemoOut {
   const { cvp, co } = operatingPoint(i);
   const svrV = 1250 * (clamp(i.tone, 20, 250) / 100);
   const mapV = clamp((co * svrV) / 80 + cvp, 20, 160);
-  const pp = clamp(co * 14 * (1 - 0.3 * Math.max(0, (clamp(i.tone, 20, 250) - 100) / 100)), 8, 90);
+  // Pulse pressure follows stroke volume divided by arterial compliance, which is why a small, fast
+  // heart gives a narrow pulse pressure and a dilated, bradycardic circulation a wide one.
+  const svMl = (co * 1000) / clamp(i.hr, 30, 200);
+  const pp = clamp(svMl * 0.62 * (1 - 0.18 * Math.max(0, (clamp(i.tone, 20, 250) - 100) / 100)), 8, 90);
   const sbp = clamp(mapV + (2 / 3) * pp, 25, 220);
   const dbp = clamp(sbp - pp, 15, 140);
   // Tamponade equalizes the filling pressures; a pulmonary embolus leaves the left side underfilled,
@@ -118,7 +121,10 @@ export function hemodynamics(input: Partial<HemoIn> = {}): HemoOut {
   const scvo2V = clamp(base + (clamp(i.shunt, 0, 100) / 100) * (i.sao2 - 6 - base) * 0.75, 1, 99);
   const d = d0;
   const ci = co / 1.9;
-  const lactate = clamp(0.9 + 8 * clamp((470 - d * (1 - 0.3 * (i.shunt / 100))) / 470, 0, 1) + 4 * (i.shunt / 100), 0.5, 18);
+  // Lactate climbs when delivery falls toward consumption (extraction above about 40%), and again
+  // when septic shunting means the oxygen that arrives never reaches the cells that need it.
+  const supply = d / Math.max(50, i.vo2);
+  const lactate = clamp(0.9 + 6 * clamp((2.6 - supply) / 2, 0, 1) + 4 * (clamp(i.shunt, 0, 100) / 100), 0.5, 18);
   const crt = clamp(1.6 + 3.6 * clamp((2.5 - ci) / 2.5, 0, 1) + 0.9 * Math.max(0, (clamp(i.tone, 20, 250) - 130) / 100) + 2.6 * (clamp(i.shunt, 0, 100) / 100), 1, 9);
   const urine = clamp(1.1 * Math.pow(clamp((mapV - 45) / 40, 0, 1.6), 1.3) * clamp(ci / 2.5, 0.2, 1.3), 0, 2);
   return { pmsf: pmsfOf(i), cvp, co, ci, sv: (co * 1000) / clamp(i.hr, 30, 200), svrV, mapV, sbp, dbp, pawp, scvo2V, lactate, crt, do2V: d, cpoV: cpo(mapV, co), mottled: crt > 3, urine };
@@ -270,16 +276,16 @@ export function frValidity(test: FrTest, c: FrContext): FrVerdict {
     case 'ppv':
       if (c.spontaneous) return { usable: false, threshold: 'PPV above 13%', why: 'Spontaneous effort makes the swing meaningless. ESICM 2025 suggests against PPV alone here.', tone: 'stop' };
       if (c.arrhythmia) return { usable: false, threshold: 'PPV above 13%', why: 'Beat-to-beat variation from the arrhythmia is read as respiratory variation.', tone: 'stop' };
-      if (c.vtPerKg < 8) return { usable: false, threshold: 'PPV above 13%', why: 'Below 8 mL/kg the heart-lung interaction is too small: the AUROC falls from 0.94 to 0.74. Use a tidal-volume challenge or a leg raise.', tone: 'warn' };
+      if (c.vtPerKg < 8) return { usable: false, threshold: 'PPV above 13% (the figure in common use)', why: 'Below 8 mL/kg the heart-lung interaction is too small: the AUROC falls from 0.94 to 0.74. Use a tidal-volume challenge or a leg raise.', tone: 'warn' };
       if (c.openChest) return { usable: false, threshold: 'PPV above 13%', why: 'An open chest removes the pressure swing that PPV depends on.', tone: 'stop' };
-      return { usable: true, threshold: 'PPV above 13%', why: 'Controlled breaths, sinus rhythm and a tidal volume of 8 mL/kg or more: AUROC 0.94, strongly recommended in 2025.', tone: 'ok' };
+      return { usable: true, threshold: 'PPV above 13% (the figure in common use)', why: 'Controlled breaths, sinus rhythm and a tidal volume of 8 mL/kg or more: pooled AUROC 0.94, strongly recommended in 2025. The guideline endorses the test but prints no percentage cut-off, so read a value near the threshold as a grey zone, not an answer.', tone: 'ok' };
     case 'eeo':
       if (c.spontaneous) return { usable: false, threshold: 'cardiac output rise of about 5%', why: 'A 15-second end-expiratory occlusion needs a patient who will not interrupt it.', tone: 'warn' };
-      return { usable: true, threshold: 'cardiac output rise of about 5%', why: 'Holding expiration stops the cyclic drop in venous return, so output rises if the heart is preload responsive. The alternative to a leg raise in a passive patient.', tone: 'ok' };
+      return { usable: true, threshold: 'cardiac output rise of about 5%', why: 'Holding expiration for about 15 seconds (the usual protocol; the guideline prints a 5% threshold but no duration) stops the cyclic drop in venous return, so output rises if the heart is preload responsive. The alternative to a leg raise in a passive patient.', tone: 'ok' };
     case 'ivc':
       return { usable: false, threshold: 'no reliable cut-off', why: 'ESICM 2025 suggests against IVC diameter change alone: AUROC 0.63 overall, 0.60 in hypotensive patients with a high lactate. A flat vena cava still supports fluid when the story fits.', tone: 'warn' };
     case 'mini':
-      return { usable: true, threshold: 'cardiac output rise of 5% or more after 100 mL', why: 'No recommendation either way in 2025 (pooled sensitivity 0.73, specificity 0.90): the change is small, so it needs a precise output signal.', tone: 'warn' };
+      return { usable: true, threshold: 'cardiac output rise of 5% or more after 100-150 mL', why: 'No recommendation either way in 2025 (pooled sensitivity 0.73, specificity 0.90): the change is small, so it needs a precise output signal.', tone: 'warn' };
     default:
       return { usable: false, threshold: 'none', why: 'A single central venous pressure does not predict the response to fluid. Use it as a safety limit, never as a target.', tone: 'stop' };
   }
@@ -413,7 +419,7 @@ export function feeding(i: FeedIn) {
   const adjusted = ideal + 0.4 * (i.kg - ideal);
   let weight = i.kg, basis = 'actual body weight';
   if (bmi > 50) { weight = ideal; basis = 'ideal body weight, because BMI is above 50'; }
-  else if (bmi >= 30) { weight = adjusted; basis = 'adjusted body weight, for BMI 30-50'; }
+  else if (bmi >= 30) { weight = i.kg; basis = 'actual body weight, at 11-14 kcal/kg for BMI 30-50'; }
   let kcalPerKg = bmi >= 30 ? (bmi > 50 ? 23 : 12.5) : i.icuDay <= 3 ? 15 : 22;
   let note = bmi >= 30
     ? 'ASPEN/SCCM obesity: 11-14 kcal/kg of actual weight at BMI 30-50, 22-25 kcal/kg of ideal weight above 50, with protein 2.0-2.5 g/kg of ideal weight.'
@@ -425,7 +431,7 @@ export function feeding(i: FeedIn) {
   const kcalGoal = Math.round(kcalPerKg * weight);
   const proteinBase = bmi >= 30 ? ideal : weight;
   const proteinLow = (bmi >= 30 ? 2.0 : 1.2) * proteinBase;
-  const proteinHigh = (bmi >= 40 ? 2.5 : 2.0) * proteinBase;
+  const proteinHigh = (bmi >= 40 ? 2.5 : bmi >= 30 ? 2.0 : 2.0) * proteinBase;
   const propofolKcal = Math.round(i.propofolMlPerHr * 24 * 1.1);
   const fromFeed = Math.max(0, kcalGoal - propofolKcal);
   const rate = i.formulaKcalPerMl > 0 ? fromFeed / i.formulaKcalPerMl / 24 : 0;
@@ -451,7 +457,7 @@ export function supVte(i: SupVteIn) {
 export interface TransfuseIn { hb: number; platelets: number; inr: number; bleeding: boolean; procedure: 'none' | 'cvc' | 'lp' | 'surgery' | 'ir-high'; cardiac: boolean; acuteMi: boolean; brainInjury: boolean; child: boolean; cyanotic: boolean }
 export function transfuse(i: TransfuseIn) {
   let rbcT = 7, rbcWhy = 'AABB 2023: transfuse below 7 g/dL in a stable hospitalized adult (strong, moderate certainty).';
-  if (i.acuteMi) { rbcT = 10; rbcWhy = 'Acute myocardial infarction: MINT found 16.9% vs 14.5% death or reinfarction with a restrictive threshold (RR 1.15, CI 0.99-1.34). AABB allows 8 g/dL for cardiovascular disease; many units now transfuse closer to 10 after infarction.'; }
+  if (i.acuteMi) { rbcT = 10; rbcWhy = 'Acute myocardial infarction: AABB 2025 recommends a liberal strategy, transfusing below 10 g/dL (conditional). MINT found death or reinfarction in 16.9% with a restrictive threshold versus 14.5% with a liberal one (RR 1.15, CI 0.99-1.34); the point estimate, not statistical significance, drove the recommendation.'; }
   else if (i.brainInjury) { rbcT = 9; rbcWhy = 'Acute brain injury: TRAIN found fewer unfavourable neurological outcomes with a 9 g/dL trigger (62.6% vs 72.6%, P=.002). HEMOTION and SAHaRA pointed the same way without reaching significance.'; }
   else if (i.cardiac) { rbcT = 8; rbcWhy = 'Pre-existing cardiovascular disease or orthopedic surgery: AABB 2023 allows 8 g/dL, and 7.5 g/dL after cardiac surgery.'; }
   else if (i.child && i.cyanotic) { rbcT = 9; rbcWhy = 'Cyanotic heart disease: the restrictive 7 g/dL rule excludes these children. Single-ventricle palliation uses about 9 g/dL, uncorrected disease 7-9.'; }
@@ -486,7 +492,7 @@ export function kdigo(i: AkiIn) {
   const emergent = [i.k >= 6.5 && 'potassium 6.5 mmol/L or more', i.ph <= 7.15 && 'pH 7.15 or less', i.overload && 'refractory fluid overload with hypoxemia', i.uremia && 'uremic encephalopathy, pericarditis or bleeding', i.toxin && 'a dialysable poison'].filter(Boolean) as string[];
   const watch = [i.bun > 112 && 'blood urea nitrogen above 112 mg/dL', i.oliguriaHours > 72 && 'oliguria for more than 72 hours'].filter(Boolean) as string[];
   const verdict = emergent.length
-    ? { tone: 'stop' as const, call: 'Start renal replacement now', why: `Emergent indication: ${emergent.join('; ')}. These were the triggers that mandated immediate therapy in AKIKI and STARRT-AKI, and no trial has tested waiting past them.` }
+    ? { tone: 'stop' as const, call: 'Start renal replacement now', why: `Emergent indication: ${emergent.join('; ')}. Indications of this kind mandated immediate therapy in both AKIKI and STARRT-AKI; the exact numbers used here (potassium 6.5 mmol/L, pH 7.15) are the thresholds in common use rather than trial criteria, and no trial has tested waiting past them.` }
     : watch.length
     ? { tone: 'warn' as const, call: 'Start renal replacement, do not wait longer', why: `${watch.join(' and ')}: AKIKI-2 showed that postponing beyond this point gave no extra RRT-free days and carried a higher 60-day mortality (HR 1.65, CI 1.09-2.50).` }
     : stage >= 2
@@ -532,8 +538,8 @@ export function empiric(i: AbxIn): AbxOut {
   const r: AbxOut['regimen'] = [];
   const backbone = i.pseudomonasRisk || i.source === 'line'
     ? i.severeAllergy
-      ? { drug: 'Aztreonam', dose: i.child ? `${mg(30, 2000)} IV every 8 h` : '2 g IV every 8 h', why: 'Antipseudomonal cover with no beta-lactam cross-reactivity after anaphylaxis to a penicillin or cephalosporin. It has no gram-positive activity, so pair it.' }
-      : { drug: 'Cefepime (or piperacillin-tazobactam)', dose: i.child ? `${mg(50, 2000)} IV every 8 h` : '2 g IV every 8 h; piperacillin-tazobactam 4.5 g every 6 h', why: 'Pseudomonal cover is indicated: intravenous antibiotics in the last 90 days, structural lung disease, neutropenia, or a prior isolate.' }
+      ? { drug: 'Aztreonam', dose: i.child ? `${mg(30, 2000)} IV every 8 h` : '2 g IV every 8 h', why: 'The antipseudomonal choice after anaphylaxis to a penicillin or cephalosporin (it shares a side chain with ceftazidime alone). It has no gram-positive activity, so pair it.' }
+      : { drug: 'Cefepime (or piperacillin-tazobactam)', dose: i.child ? `${mg(50, 2000)} IV every 8 h (piperacillin-tazobactam ${mg(100, 4500)} every 8 h)` : '2 g IV every 8 h; piperacillin-tazobactam 4.5 g every 6 h', why: 'Pseudomonal cover is indicated: intravenous antibiotics in the last 90 days, structural lung disease, neutropenia, or a prior isolate.' }
     : i.source === 'cns'
     ? { drug: 'Ceftriaxone, meningeal dose', dose: i.child ? `${mg(50, 2000)} IV every 12 h` : '2 g IV every 12 h', why: 'Meningeal dosing for a central nervous system source; add ampicillin for Listeria at the extremes of age or with immunosuppression.' }
     : { drug: 'Ceftriaxone', dose: i.child ? `${mg(50, 2000)} IV every 12-24 h (100 mg/kg/day)` : '2 g IV once daily', why: 'Covers the usual community gram-negative organisms and pneumococcus when there is no resistance risk.' };
@@ -544,7 +550,7 @@ export function empiric(i: AbxIn): AbxOut {
     }
   }
   if (i.mrsaRisk || i.source === 'line' || (i.source === 'skin' && i.shock)) {
-    r.push({ drug: 'Vancomycin', dose: i.child ? `${mg(20, 2000)} IV load, then area-under-curve dosing` : '25-30 mg/kg IV load, then AUC-guided (target AUC/MIC 400-600)', why: 'MRSA cover for a prior isolate, a high unit prevalence, a line infection or a necrotizing infection. Stop it at 48 h if cultures and the nasal MRSA swab are negative (negative predictive value about 96%).' });
+    r.push({ drug: 'Vancomycin', dose: i.child ? `${mg(20, 2000)} IV load, then area-under-curve dosing` : '25-30 mg/kg IV load, then AUC-guided (target AUC/MIC 400-600)', why: 'MRSA cover for a prior isolate, a high unit prevalence, a line infection or a necrotizing infection. Stop it at 48 h if cultures are negative; a negative nasal MRSA swab argues against MRSA pneumonia and is used the same way.' });
   }
   if (i.source === 'skin' && i.shock) r.push({ drug: 'Clindamycin', dose: i.child ? `${mg(13, 900)} IV every 8 h` : '900 mg IV every 8 h', why: 'Added to suppress toxin production in suspected streptococcal or staphylococcal toxic shock and in necrotizing fasciitis.' });
   if (i.fungalRisk) r.push({ drug: 'Echinocandin (micafungin)', dose: i.child ? `${mg(2, 100)} IV once daily` : '100 mg IV once daily', why: 'SSC 2026 suggests against routine empiric antifungals. Reserve them for a case-by-case risk: neutropenia, recent abdominal surgery with a leak, or a colonized line with candidemia risk.' });
@@ -594,4 +600,8 @@ export const TESTS: SelfTest[] = [
   ['Tamponade equalizes the filling pressures within 2 mmHg', Math.abs(hemodynamics(presetOf('tamponade').input).pawp - hemodynamics(presetOf('tamponade').input).cvp), 1, 1],
   ['Pulmonary embolism leaves CVP at least 2 mmHg above the wedge', hemodynamics(presetOf('pe').input).cvp - hemodynamics(presetOf('pe').input).pawp, 2.5, 2.4],
   ['The generated arterial trace stays inside its pressure bounds', Math.max(...arterialTrace({ hr: 120, sbp: 85, dbp: 55 }).map((p) => p[1])), 85, 2],
+  ['Class III hemorrhage drives lactate above 4 mmol/L', h1.lactate, 5.5, 1.5],
+  ['Class III hemorrhage narrows the pulse pressure below 25 mmHg', h1.sbp - h1.dbp, 16, 9],
+  ['Septic shock keeps a normal-to-high ScvO2 while lactate rises', hemodynamics(presetOf('septic').input).scvo2V, 82, 8],
+  ['A 120 kg, 170 cm adult is fed 12.5 kcal/kg of actual weight: 1500 kcal', feeding({ kg: 120, cm: 170, male: true, icuDay: 4, refeedRisk: false, propofolMlPerHr: 0, formulaKcalPerMl: 1.5, proteinPerL: 63, neDose: 0 }).kcalGoal, 1500, 0],
 ];
