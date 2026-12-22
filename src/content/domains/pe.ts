@@ -154,7 +154,6 @@ const cDx: CaseFile[] = [
   ], takeaway: 'Adult rules and D-dimer do not exclude PE in children. Risk factors plus unexplained hypoxemia or syncope mean imaging, with the RV checked at the bedside first.', src: ['pe-kidswells', 'pe-esc2019', 'pe-ecgmeta'] },
 ];
 
-/* pe-tx (PE: risk and treatment) goes here: not written, see the hand-back note */
 
 /* ═══════════════ pulm-htn */
 const tPh: Topic = {

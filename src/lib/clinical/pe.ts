@@ -30,7 +30,6 @@ export function wellsRows(p: DxPatient): ScoreRow[] {
   ];
 }
 export const wells = (p: DxPatient) => sum(wellsRows(p));
-export const wells3 = (s: number) => (s < 2 ? 'low' : s <= 6 ? 'moderate' : 'high');
 
 export function genevaRows(p: DxPatient): ScoreRow[] {
   return [
@@ -134,105 +133,6 @@ export const PE_TESTS: TestDef[] = [
     { id: 'pos', label: 'Proximal DVT', lr: lrPos(0.49, 0.96), how: 'sensitivity 0.49, specificity 0.96 for PE' }] },
 ];
 
-/* ───────────── severity scores */
-export interface PesiIn { age: number; male: boolean; cancer: boolean; hf: boolean; lung: boolean; hr: number; sbp: number; rr: number; temp: number; ams: boolean; spo2: number }
-export const pesiRows = (p: PesiIn): ScoreRow[] => [
-  { label: 'Age, one point a year', pts: Math.round(p.age), on: true },
-  { label: 'Male sex', pts: 10, on: p.male },
-  { label: 'Cancer', pts: 30, on: p.cancer },
-  { label: 'Chronic heart failure', pts: 10, on: p.hf },
-  { label: 'Chronic lung disease', pts: 10, on: p.lung },
-  { label: 'Heart rate 110 or more', pts: 20, on: p.hr >= 110 },
-  { label: 'Systolic pressure under 100', pts: 30, on: p.sbp < 100 },
-  { label: 'Respiratory rate 30 or more', pts: 20, on: p.rr >= 30 },
-  { label: 'Temperature under 36 °C', pts: 20, on: p.temp < 36 },
-  { label: 'Altered mental status', pts: 60, on: p.ams },
-  { label: 'SaO2 under 90%', pts: 20, on: p.spo2 < 90 },
-];
-export const pesi = (p: PesiIn) => sum(pesiRows(p));
-export const PESI_CLASSES: { cls: string; max: number; mort: string; lo: number; hi: number }[] = [
-  { cls: 'I', max: 65, mort: '0-1.6%', lo: 0, hi: 1.6 }, { cls: 'II', max: 85, mort: '1.7-3.5%', lo: 1.7, hi: 3.5 },
-  { cls: 'III', max: 105, mort: '3.2-7.1%', lo: 3.2, hi: 7.1 }, { cls: 'IV', max: 125, mort: '4.0-11.4%', lo: 4, hi: 11.4 },
-  { cls: 'V', max: Infinity, mort: '10.0-24.5%', lo: 10, hi: 24.5 },
-];
-export const pesiClass = (s: number) => PESI_CLASSES.find((c) => s <= c.max) ?? PESI_CLASSES[4];
-export const spesiRows = (p: PesiIn): ScoreRow[] => [
-  { label: 'Age over 80', pts: 1, on: p.age > 80 },
-  { label: 'Cancer', pts: 1, on: p.cancer },
-  { label: 'Chronic heart failure or lung disease', pts: 1, on: p.hf || p.lung },
-  { label: 'Heart rate 110 or more', pts: 1, on: p.hr >= 110 },
-  { label: 'Systolic pressure under 100', pts: 1, on: p.sbp < 100 },
-  { label: 'SaO2 under 90%', pts: 1, on: p.spo2 < 90 },
-];
-export const spesi = (p: PesiIn) => sum(spesiRows(p));
-
-/* ───────────── AHA/ACC 2026 category, ESC 2019 class, old term */
-export type O2Need = 'none' | 'low' | 'high' | 'vent';
-export interface CatIn { symptomatic: boolean; subseg: boolean; score: boolean; rv: boolean; bio: boolean; transient: boolean; persistent: boolean; arrest: boolean; lactate: number; aki: boolean; spo2: number; rr: number; o2: O2Need }
-export interface CatOut { cat: 'A' | 'B' | 'C' | 'D' | 'E'; sub: string; r: boolean; code: string; esc: string; old: string; why: string[] }
-export function peCategory(i: CatIn): CatOut {
-  const why: string[] = [];
-  const hypoperf = i.lactate > 2 || i.aki;
-  let cat: CatOut['cat'] = 'A';
-  let sub = 'A';
-  if (i.arrest) { cat = 'E'; sub = 'E2'; why.push('Cardiac arrest or refractory shock: E2.'); }
-  else if (i.persistent) { cat = 'E'; sub = 'E1'; why.push('Recurrent or persistent hypotension: E1.'); }
-  else if (hypoperf) { cat = 'D'; sub = 'D2'; why.push(`Blood pressure holds but tissue does not (${[i.lactate > 2 ? `lactate ${i.lactate.toFixed(1)}` : '', i.aki ? 'acute kidney injury' : ''].filter(Boolean).join(', ')}): normotensive shock, D2.`); }
-  else if (i.transient) { cat = 'D'; sub = 'D1'; why.push('Transient hypotension or syncope: D1.'); }
-  else if (!i.symptomatic) { why.push('Incidental and asymptomatic: A.'); if (i.rv || i.bio) why.push('RV strain or a raised biomarker in an "asymptomatic" patient: recheck the story and the score.'); }
-  else if (i.score || i.rv || i.bio) {
-    cat = 'C';
-    if (i.rv && i.bio) { sub = 'C3'; why.push('Abnormal RV and abnormal biomarker: C3.'); }
-    else if (i.rv || i.bio) { sub = 'C2'; why.push(`${i.rv ? 'Abnormal RV' : 'Abnormal biomarker'} alone: C2.`); }
-    else { sub = 'C1'; why.push('Raised severity score, normal RV, normal biomarkers: C1.'); }
-    if (!i.score) why.push('The severity score is low, but RV or biomarker injury decides: the most severe indicator sets the category.');
-  } else { cat = 'B'; sub = i.subseg ? 'B1' : 'B2'; why.push(`Symptomatic with a low score: ${i.subseg ? 'subsegmental, B1' : 'larger than subsegmental, B2'}.`); }
-  let r = false;
-  if (cat === 'C' && (i.spo2 < 90 || i.rr >= 30 || i.o2 !== 'none')) r = true;
-  if (cat === 'D' && (i.o2 === 'high' || i.o2 === 'vent')) r = true;
-  if (cat === 'E' && i.o2 === 'vent') r = true;
-  if (r) why.push(cat === 'C' ? 'R: SpO2 under 90%, rate 30 or more, or any oxygen need.' : cat === 'D' ? 'R: more than 6 L/min or a non-rebreather.' : 'R: ventilatory support.');
-  const esc = i.arrest || i.persistent ? 'High risk' : i.rv && i.bio ? 'Intermediate-high risk' : i.score || i.rv || i.bio ? 'Intermediate-low risk' : 'Low risk';
-  const old = i.arrest || i.persistent ? 'Massive' : i.rv || i.bio ? 'Submassive' : 'Low-risk (nonmassive)';
-  return { cat, sub, r, code: `${sub}${r ? 'R' : ''}`, esc, old, why };
-}
-export interface CorRow { name: string; cor: string; tone: 'ok' | 'warn' | 'stop' | 'info' }
-export function corFor(sub: string): CorRow[] {
-  const mk = (name: string, cor: string): CorRow => ({ name, cor, tone: cor === '1' || cor === '2a' ? 'ok' : cor === '2b' ? 'warn' : cor.startsWith('3') ? 'stop' : 'info' });
-  if (sub === 'E1') return [mk('Systemic lysis', '2a'), mk('Catheter lysis', '2a'), mk('Mechanical thrombectomy', '2a'), mk('Surgical embolectomy', '2a')];
-  if (sub === 'E2') return [mk('Systemic lysis', '2a'), mk('Catheter lysis', '2a'), mk('Mechanical thrombectomy', '2a'), mk('VA-ECMO', 'consider')];
-  if (sub.startsWith('D')) return [mk('Systemic lysis', '2b'), mk('Catheter lysis', '2b'), mk('Mechanical thrombectomy', '2b'), mk('Surgical embolectomy', '2b')];
-  if (sub === 'C3') return [mk('Systemic lysis', '2b'), mk('Catheter lysis', '2b'), mk('Mechanical thrombectomy', '2b')];
-  return [mk('Systemic lysis', '3 harm'), mk('Catheter lysis', 'not advised'), mk('Mechanical thrombectomy', 'not advised')];
-}
-
-/* ───────────── doses */
-export const ufhBolus = (kg: number) => Math.round(80 * clamp(kg, 1, 250));
-export const ufhRate = (kg: number) => Math.round(18 * clamp(kg, 1, 250));
-export const enoxMg = (kg: number) => Math.round(clamp(kg, 1, 250));
-export const tnkMg = (kg: number) => (kg < 60 ? 30 : kg < 70 ? 35 : kg < 80 ? 40 : kg < 90 ? 45 : 50);
-/** PEITHO-3 reduced dose, mg over 15 min, capped at 50. */
-export const reducedAlteplase = (kg: number) => Math.min(50, Math.round(0.6 * clamp(kg, 1, 250)));
-export const crcl = (age: number, kg: number, cr: number, female: boolean) => {
-  const v = ((140 - clamp(age, 1, 120)) * clamp(kg, 1, 250)) / (72 * Math.max(0.1, num(cr, 1)));
-  return Math.max(0, female ? v * 0.85 : v);
-};
-export interface KidDose { drug: string; first: string; then: string }
-/** Pediatric DOAC bands read in the FDA labels (lower bands are in the label tables). */
-export function kidRiva(kg: number): string {
-  if (kg >= 50) return '20 mg once daily with food';
-  if (kg >= 30) return '15 mg once daily with food';
-  if (kg >= 12) return '5 mg twice daily with food';
-  if (kg >= 10) return '3 mg three times daily with food';
-  return 'suspension three times daily, dose from label Table 2';
-}
-export function kidApix(kg: number): KidDose {
-  if (kg >= 35) return { drug: 'Apixaban', first: '10 mg twice daily, days 1-7', then: '5 mg twice daily' };
-  if (kg >= 25) return { drug: 'Apixaban', first: '8 mg twice daily, days 1-7', then: '4 mg twice daily' };
-  if (kg >= 18) return { drug: 'Apixaban', first: '6 mg twice daily, days 1-7', then: '3 mg twice daily' };
-  return { drug: 'Apixaban', first: kg >= 2.6 ? 'dose from label Table 1' : 'not under 2.6 kg', then: kg >= 2.6 ? 'dose from label Table 1' : 'not under 2.6 kg' };
-}
-
 /* ───────────── RV afterload model (teaching model: fixed resting output, unconditioned RV limit about 40 mmHg) */
 export interface RvIn { clot: number; k?: number; ne?: boolean; dobu?: boolean; o2?: boolean; ppv?: boolean; fluid?: number; ecmo?: boolean; hypox?: boolean }
 export interface RvOut { pvr: number; mpap: number; co: number; map: number; rap: number; cpp: number; ratio: number; tapse: number; strain: number }
@@ -264,12 +164,6 @@ export function rvModel(i: RvIn): RvOut {
   const strain = clamp((mpap - 18) / 24 + (1 - Math.min(1, co / co0)) * 0.9, 0, 1.6);
   return { pvr: num(pvr), mpap: num(mpap), co: num(co), map: num(map), rap: num(rap), cpp: num(map - mpap), ratio: clamp(0.68 + 0.55 * strain, 0.6, 1.6), tapse: clamp(23 - 8.5 * strain, 8, 24), strain };
 }
-/** One model minute: RV contractility drifts towards what its coronary perfusion allows. */
-export function rvStep(k: number, out: RvOut, dobu = false): number {
-  const target = clamp(out.cpp / 48, 0.25, 1) * (dobu ? 1.02 : 1);
-  return clamp(k + (target - k) * (target < k ? 0.1 : 0.14), 0.25, 1);
-}
-
 /* ───────────── generated ECG (mV), one lead */
 export type EcgLead = 'I' | 'III' | 'V1' | 'V2' | 'V3' | 'V4';
 export interface EcgIn { hr: number; s1q3t3: boolean; tinv: boolean; rbbb: boolean }
@@ -383,16 +277,8 @@ export const TESTS: SelfTest[] = [
   ['Fagan: 30% with LR 0.1', postProb(0.3, 0.1) * 100, 4.1096, 0.001],
   ['LR of a negative D-dimer (0.03/0.39)', lrNeg(0.97, 0.39), 0.0769, 0.0001],
   ['LR of a positive CTPA (0.93/0.02)', lrPos(0.93, 0.98), 46.5, 0.001],
-  ['PESI: 72 y man, cancer, HR 118, SaO2 88%', pesi({ age: 72, male: true, cancer: true, hf: false, lung: false, hr: 118, sbp: 124, rr: 24, temp: 37, ams: false, spo2: 88 }), 152, 1e-9],
-  ['sPESI same patient', spesi({ age: 72, male: true, cancer: true, hf: false, lung: false, hr: 118, sbp: 124, rr: 24, temp: 37, ams: false, spo2: 88 }), 3, 1e-9],
   ['PVR (45-10)/5', pvrWu(45, 10, 5), 7, 1e-9],
   ['Mean PAP of 75/30', meanPap(75, 30), 45, 1e-9],
-  ['UFH bolus 80 x 70 kg', ufhBolus(70), 5600, 1e-9],
-  ['UFH infusion 18 x 70 kg', ufhRate(70), 1260, 1e-9],
-  ['Reduced alteplase 0.6 mg/kg x 70 kg', reducedAlteplase(70), 42, 1e-9],
-  ['Reduced alteplase capped at 50 mg', reducedAlteplase(100), 50, 1e-9],
-  ['Tenecteplase 75 kg', tnkMg(75), 40, 1e-9],
-  ['Creatinine clearance 60 y, 72 kg, Cr 1.0, man', crcl(60, 72, 1, false), 80, 1e-9],
   ['Four-strata mean: FC III, 350 m, NT-proBNP 900', fourMean(3, 350, 900, true), 8 / 3, 1e-6],
   ['PAPi (75-30)/15', rhc({ ra: 15, pas: 75, pad: 30, paw: 10, co: 4, bsa: 2, hr: 80 }).papi, 3, 1e-9],
   ['RV model without clot: mPAP normal', rvModel({ clot: 0 }).mpap, 15.3, 1.5],

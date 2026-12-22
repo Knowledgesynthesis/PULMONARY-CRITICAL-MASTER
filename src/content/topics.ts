@@ -3,7 +3,7 @@ import { DOMAINS } from './all';
 
 export const PILLARS: Record<Pillar, { name: string; blurb: string; hue: number }> = {
   foundations: { name: 'Gas exchange', blurb: 'Respiratory failure, blood gases, oxygen and noninvasive support', hue: 200 },
-  ventilator: { name: 'Airway and ventilator', blurb: 'Ventilator waveforms, asynchrony, liberation, intubation and sedation', hue: 225 },
+  ventilator: { name: 'Ventilator', blurb: 'Settings and waveforms, alarms and asynchrony, liberation and tracheostomy', hue: 225 },
   ards: { name: 'ARDS and ECMO', blurb: 'Definition, lung-protective ventilation, proning and extracorporeal support', hue: 265 },
   airways: { name: 'Asthma and COPD attacks', blurb: 'Acute severe asthma, COPD exacerbation and noninvasive ventilation', hue: 160 },
   infection: { name: 'Lung infection', blurb: 'Pneumonia, respiratory viruses, tuberculosis, NTM and fungi', hue: 110 },

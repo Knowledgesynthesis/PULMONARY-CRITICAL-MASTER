@@ -667,7 +667,6 @@ function PhCrisis() {
   return (<div><Order id="ph-crisis" title="Pulmonary hypertensive crisis: first ten minutes" sub="An abrupt, sustained rise in pulmonary resistance with a fall in output. Tap the steps in order." src={['pe-epuhd', 'pe-crisissurvey', 'pe-ilcor']} steps={CRISIS_STEPS} seed={11} /><PvrMeter /></div>);
 }
 
-/* @@PE-TX-TOOLS-GO-HERE@@ */
 
 export const TOOLS_PE: Record<string, () => ReactElement> = {
   'pe-workup': () => <PeWorkup />,
