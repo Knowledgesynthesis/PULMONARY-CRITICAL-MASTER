@@ -131,7 +131,8 @@ export function asthmaVent(s: VentIn): VentOut {
   const pplat = s.peep + vei / ASTHMA_C;
   const rin = 0.3 * s.rex;
   const ve = minuteVent(s.rr, vt);
-  const vd = 0.3 * vt + 1.9 * s.kg;
+  // Overfilled alveoli squeeze their vessels, so dead space grows once end-inspiratory volume passes 20 mL/kg.
+  const vd = 0.3 * vt + 1.9 * s.kg + 0.012 * Math.max(0, vei / s.kg - 20) * vt;
   const va = Math.max(0.4, (s.rr * Math.max(20, vt - vd)) / 1000);
   const paco2 = clamp((0.863 * 2.86 * s.kg) / va, 22, 160);
   const over = Math.max(0, vei / s.kg - 15);

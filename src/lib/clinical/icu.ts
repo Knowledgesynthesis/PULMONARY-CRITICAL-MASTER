@@ -101,7 +101,7 @@ export function operatingPoint(i: HemoIn) {
 export function hemodynamics(input: Partial<HemoIn> = {}): HemoOut {
   const i: HemoIn = { ...DEFAULT_HEMO, ...input };
   const { cvp, co } = operatingPoint(i);
-  const svrV = 1250 * (clamp(i.tone, 20, 250) / 100);
+  const svrV = 1150 * (clamp(i.tone, 20, 250) / 100);
   const mapV = clamp((co * svrV) / 80 + cvp, 20, 160);
   // Pulse pressure follows stroke volume divided by arterial compliance, which is why a small, fast
   // heart gives a narrow pulse pressure and a dilated, bradycardic circulation a wide one.

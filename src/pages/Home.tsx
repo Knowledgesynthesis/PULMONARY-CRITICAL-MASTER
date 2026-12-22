@@ -54,9 +54,9 @@ export default function Home() {
           const pl = PILLARS[pid];
           return (
             <Card key={pid} className="min-w-0 p-4">
-              <div className="mb-3 flex items-baseline justify-between">
-                <h2 className="font-semibold" style={{ color: `hsl(${pl.hue} 60% 42%)` }}>{pl.name}</h2>
-                <span className="text-xs text-muted-foreground">{pl.blurb}</span>
+              <div className="mb-3 flex items-baseline justify-between gap-4">
+                <h2 className="shrink-0 font-semibold" style={{ color: `hsl(${pl.hue} 60% 42%)` }}>{pl.name}</h2>
+                <span className="text-right text-xs text-muted-foreground">{pl.blurb}</span>
               </div>
               <div className="grid grid-cols-1 gap-1">
                 {ms.filter((m) => m.t.pillar === pid).map(({ t, v }) => (

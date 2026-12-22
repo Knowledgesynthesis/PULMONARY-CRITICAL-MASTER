@@ -13,7 +13,7 @@ export function Plot({ w = 360, h = 240, x, y, xLabel, yLabel, xTicks, yTicks, t
 }) {
   const sx: Scale = (v) => pad.l + ((v - x[0]) / (x[1] - x[0])) * (w - pad.l - pad.r);
   const sy: Scale = (v) => h - pad.b - ((v - y[0]) / (y[1] - y[0])) * (h - pad.t - pad.b);
-  const fmt = (v: number) => (Math.abs(v) >= 100 || Number.isInteger(v) ? String(v) : v.toFixed(1));
+  const fmt = (v: number) => String(Number(v.toFixed(Math.abs(v) >= 100 ? 0 : 2)));
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="img" aria-label={title ?? `${yLabel ?? ''} against ${xLabel ?? ''}`}>
       {title && <title>{title}</title>}

@@ -121,7 +121,7 @@ type Mode2x2 = 'model' | 'quiz';
 const KIND_LABEL: Record<string, string> = { hypovolemic: 'Hypovolemic', cardiogenic: 'Cardiogenic', distributive: 'Distributive', obstructive: 'Obstructive', none: 'No shock' };
 
 function BodyPicture({ o }: { o: C.HemoOut }) {
-  const warm = o.svrV < 900;
+  const warm = !(o.ci < 2.2 && o.svrV > 1000);
   const skin = o.crt > 3 ? (warm ? 'hsl(10 55% 62%)' : 'hsl(220 18% 62%)') : warm ? 'hsl(15 75% 70%)' : 'hsl(25 55% 74%)';
   const ivcW = C.clamp(2 + o.cvp * 1.1, 2, 18);
   const lvCav = C.clamp(16 - (o.cpoV - 0.6) * 6, 9, 26);
@@ -144,7 +144,7 @@ function BodyPicture({ o }: { o: C.HemoOut }) {
       <rect x={126} y={20} width={22} height={86} rx={4} fill="currentColor" className="text-muted-foreground" fillOpacity={0.12} />
       <rect x={137 - ivcW / 2} y={20} width={ivcW} height={86} rx={3} fill={BLUE} fillOpacity={0.75} />
       <text x={137} y={124} textAnchor="middle" fontSize={10} fill="currentColor" className="text-foreground" fontWeight={600}>CVP {n0(o.cvp)}</text>
-      <text x={137} y={136} textAnchor="middle" fontSize={9} fill="currentColor" className="text-muted-foreground">{o.cvp < 2 ? 'collapsing' : o.cvp > 12 ? 'plethoric' : 'normal'}</text>
+      <text x={137} y={136} textAnchor="middle" fontSize={9} fill="currentColor" className="text-muted-foreground">{o.cvp < 0.5 ? 'collapsing' : o.cvp > 12 ? 'plethoric' : 'normal'}</text>
       {/* echo short axis: LV circle, RV crescent */}
       <circle cx={243} cy={62} r={30} fill="none" stroke="currentColor" strokeWidth={6} strokeOpacity={0.5} />
       <circle cx={243} cy={62} r={lvCav} fill={RED} fillOpacity={0.3} />
@@ -257,7 +257,7 @@ function Shock2x2(): ReactElement {
             </>
           )}
         </Plot>
-        <Plot w={360} h={150} x={[0, 4]} y={[-4, 26]} xLabel="seconds" yLabel="CVP cm/mmHg" xTicks={[0, 1, 2, 3, 4]} yTicks={[0, 8, 16, 24]} title="Central venous pressure">
+        <Plot w={360} h={150} x={[0, 4]} y={[-4, 26]} xLabel="seconds" yLabel="CVP (mmHg)" xTicks={[0, 1, 2, 3, 4]} yTicks={[0, 8, 16, 24]} title="Central venous pressure">
           {(sx, sy) => (
             <>
               <line x1={sx(0)} x2={sx(4)} y1={sy(o.pawp)} y2={sy(o.pawp)} stroke={RED} strokeDasharray="4 3" strokeOpacity={0.7} />
@@ -278,7 +278,8 @@ function Shock2x2(): ReactElement {
               <text x={sx(500)} y={sy(4.4)} fontSize={10} fill={AMBER}>Distributive</text>
               <text x={sx(1500)} y={sy(4.4)} fontSize={10} fill="currentColor" className="text-muted-foreground">High output, tight pipes</text>
               <text x={sx(300)} y={sy(1.1)} fontSize={10} fill={VIOLET}>Mixed, late</text>
-              <text x={sx(1400)} y={sy(1.1)} fontSize={10} fill={RED}>Cardiogenic, obstructive, hypovolemic</text>
+              <text x={sx(2380)} y={sy(1.28)} textAnchor="end" fontSize={10} fill={RED}>Cardiogenic, obstructive,</text>
+              <text x={sx(2380)} y={sy(1.0)} textAnchor="end" fontSize={10} fill={RED}>hypovolemic</text>
               <circle cx={sx(C.clamp(o.svrV, 200, 2400))} cy={sy(C.clamp(o.ci, 0.6, 5))} r={7} fill={RED} fillOpacity={0.85} />
               <circle cx={sx(C.clamp(o.svrV, 200, 2400))} cy={sy(C.clamp(o.ci, 0.6, 5))} r={12} fill="none" stroke={RED} strokeOpacity={0.4} />
             </>
@@ -306,7 +307,7 @@ function GuytonTool(): ReactElement {
   const pt = C.operatingPoint(base);
   const prev = C.operatingPoint({ ...base, preload: Math.max(10, preload - 25) });
   const gain = pt.co - prev.co;
-  const xs = useMemo(() => [...Array(73)].map((_, k) => -4 + k * 0.5), []);
+  const xs = useMemo(() => [...Array(61)].map((_, k) => -4 + k * 0.5), []);
   const vrLine = useMemo(() => xs.map((x) => [x, C.venousReturn(x, base)] as [number, number]), [xs, base]);
   const cfLine = useMemo(() => xs.map((x) => [x, C.cardiacFunction(x, base)] as [number, number]), [xs, base]);
   const pmsf = C.pmsfOf(base);
@@ -325,11 +326,11 @@ function GuytonTool(): ReactElement {
               <path d={pathOf(vrLine, sx, sy)} fill="none" stroke={BLUE} strokeWidth={2} />
               <path d={pathOf(cfLine, sx, sy)} fill="none" stroke={RED} strokeWidth={2} />
               <circle cx={sx(C.clamp(pmsf, -4, 26))} cy={sy(0)} r={4} fill={BLUE} />
-              <text x={sx(C.clamp(pmsf, -4, 26))} y={sy(0) - 6} fontSize={9} fill={BLUE} textAnchor="middle">Pmsf {n1(pmsf)}</text>
+              <text x={sx(C.clamp(pmsf, -4, 26))} y={sy(0) - 7} dx={5} fontSize={9} fill={BLUE}>Pmsf {n1(pmsf)}</text>
               <circle cx={sx(C.clamp(pt.cvp, -4, 26))} cy={sy(C.clamp(pt.co, 0, 14))} r={6} fill={VIOLET} />
               <line x1={sx(C.clamp(pt.cvp, -4, 26))} x2={sx(C.clamp(pt.cvp, -4, 26))} y1={sy(C.clamp(pt.co, 0, 14))} y2={sy(0)} stroke={VIOLET} strokeDasharray="3 3" strokeOpacity={0.6} />
-              <text x={sx(20)} y={sy(13)} fontSize={10} fill={BLUE} textAnchor="middle">venous return</text>
-              <text x={sx(20)} y={sy(2)} fontSize={10} fill={RED} textAnchor="middle">cardiac function</text>
+              <text x={sx(-3.8)} y={sy(C.clamp(C.venousReturn(-4, base), 0.6, 13)) - 5} fontSize={10} fill={BLUE}>venous return</text>
+              <text x={sx(25.8)} y={sy(C.clamp(C.cardiacFunction(26, base), 1.2, 13)) - 5} fontSize={10} fill={RED} textAnchor="end">cardiac function</text>
             </>
           )}
         </Plot>
@@ -1045,8 +1046,8 @@ function AkiRrt(): ReactElement {
             <line x1={sx(0)} x2={sx(24)} y1={sy(0.5)} y2={sy(0.5)} stroke={AMBER} strokeDasharray="4 3" />
             <line x1={sx(0)} x2={sx(24)} y1={sy(0.3)} y2={sy(0.3)} stroke={RED} strokeDasharray="4 3" />
             <path d={pathOf(hourly, sx, sy)} fill="none" stroke={BLUE} strokeWidth={2} />
-            <text x={sx(0.5)} y={sy(0.55)} fontSize={9} fill={AMBER}>0.5: stages 1-2 by duration</text>
-            <text x={sx(0.5)} y={sy(0.35)} fontSize={9} fill={RED}>0.3 for 24 h: stage 3</text>
+            <text x={sx(0.5)} y={sy(0.5) - 3} fontSize={9} fill={AMBER}>below 0.5: stages 1-2 by duration</text>
+            <text x={sx(0.5)} y={sy(0.3) + 11} fontSize={9} fill={RED}>below 0.3 for 24 h: stage 3</text>
           </>
         )}
       </Plot>
