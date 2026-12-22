@@ -1,3 +1,215 @@
-import type { Domain } from '../types';
+import type { CaseFile, Domain, Flashcard, Question, Source, Topic } from '../types';
 
-export const DOMAIN: Domain = { sources: [], topics: [], questions: [], flashcards: [], cases: [], notConfirmed: [] };
+/* Domain `pna`: community-acquired pneumonia, hospital and ventilator pneumonia, influenza, COVID-19 and PJP.
+   Checked facts: /mnt/project-files/pulmonary-critical-work/verified-pna.md */
+
+const sources: Source[] = [
+  /* community-acquired pneumonia */
+  { id: 'pn-ats2025', label: 'ATS 2025: Jones BE et al. Diagnosis and management of community-acquired pneumonia. An official American Thoracic Society clinical practice guideline. Am J Respir Crit Care Med 2026;212:24', year: 2025, url: 'https://doi.org/10.1164/rccm.202507-1692ST' },
+  { id: 'pn-ats2019', label: 'ATS/IDSA 2019: Metlay JP et al. Diagnosis and treatment of adults with community-acquired pneumonia. Am J Respir Crit Care Med 2019;200:e45-67', year: 2019, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6812437/' },
+  { id: 'pn-capecod', label: 'CAPE COD: Dequin PF et al. Hydrocortisone in severe community-acquired pneumonia. N Engl J Med 2023;388:1931-41', year: 2023, url: 'https://doi.org/10.1056/NEJMoa2215145', note: 'abstract and a hosted copy of the paper' },
+  { id: 'pn-lim2003', label: 'CURB-65: Lim WS et al. Defining community acquired pneumonia severity on presentation to hospital. Thorax 2003;58:377-82', year: 2003, url: 'https://doi.org/10.1136/thorax.58.5.377', note: 'abstract only' },
+  { id: 'pn-fine1997', label: 'PSI: Fine MJ et al. A prediction rule to identify low-risk patients with community-acquired pneumonia. N Engl J Med 1997;336:243-50', year: 1997, url: 'https://doi.org/10.1056/NEJM199701233360402', note: 'abstract; class IV and V mortality from a reprinted table' },
+  { id: 'pn-psi-msd', label: 'MSD Manual: Risk stratification for community-acquired pneumonia (the Pneumonia Severity Index), points table adapted from Fine 1997', year: 2025, url: 'https://www.msdmanuals.com/professional/multimedia/table/risk-stratification-for-community-acquired-pneumonia-the-pneumonia-severity-index', note: 'secondary table' },
+  { id: 'pn-ptc', label: 'PTC trial: Dinh A et al. Discontinuing beta-lactam treatment after 3 days for patients with community-acquired pneumonia in non-critical care wards. Lancet 2021;397:1195-203', year: 2021, url: 'https://doi.org/10.1016/S0140-6736(21)00313-5', note: 'abstract only' },
+  { id: 'pn-ers2023', label: 'ERS/ESICM 2023: Martin-Loeches I et al. ERS/ESICM/ESCMID/ALAT guidelines for the management of severe community-acquired pneumonia. Intensive Care Med 2023;49:615-32', year: 2023, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10069946/' },
+  { id: 'pn-nice2025', label: 'NICE NG250: Pneumonia: diagnosis and management', year: 2025, url: 'https://www.nice.org.uk/guidance/ng250/chapter/Recommendations' },
+  { id: 'pn-epic-adult', label: 'EPIC adults: Jain S et al. Community-acquired pneumonia requiring hospitalization among U.S. adults. N Engl J Med 2015;373:415-27', year: 2015, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4728150/', note: 'abstract only' },
+  { id: 'pn-epic-child', label: 'EPIC children: Jain S et al. Community-acquired pneumonia requiring hospitalization among U.S. children. N Engl J Med 2015;372:835-45', year: 2015, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4697461/', note: 'abstract only' },
+  { id: 'pn-pids2011', label: 'PIDS/IDSA 2011: Bradley JS et al. The management of community-acquired pneumonia in infants and children older than 3 months of age. Clin Infect Dis 2011;53:e25-76', year: 2011, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3202323/' },
+  { id: 'pn-afp2012', label: 'AAFP: PIDS and IDSA issue management guidelines for community-acquired pneumonia in infants and young children. Am Fam Physician 2012;86:196-202', year: 2012, url: 'https://www.aafp.org/pubs/afp/issues/2012/0715/p196.html', note: 'summary of the 2011 guideline' },
+  { id: 'pn-pids2026', label: 'IDSA/PIDS 2026: Community-acquired pneumonia in infants and children, update on complicated pneumonia (parapneumonic effusion and empyema), 24 February 2026', year: 2026, url: 'https://www.idsociety.org/practice-guideline/community-acquired-pneumonia-in-infants-and-children/' },
+  { id: 'pn-scoutcap', label: 'SCOUT-CAP: Williams DJ et al. Short- vs standard-course outpatient antibiotic therapy for community-acquired pneumonia in children. JAMA Pediatr 2022;176:253-61', year: 2022, url: 'https://doi.org/10.1001/jamapediatrics.2021.5547', note: 'abstract only' },
+  { id: 'pn-capit', label: 'CAP-IT: Bielicki JA et al. Effect of amoxicillin dose and treatment duration on the need for antibiotic re-treatment in children with community-acquired pneumonia. JAMA 2021;326:1713-24', year: 2021, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8564579/', note: 'abstract only' },
+  { id: 'pn-silhouette', label: 'Radiopaedia: Silhouette sign (x-ray)', year: 2025, url: 'https://radiopaedia.org/articles/silhouette-sign-x-ray?lang=gb', note: 'secondary reference' },
+  { id: 'pn-aspiration', label: 'MSD Manual: Chemical pneumonitis and aspiration pneumonia', year: 2026, url: 'https://www.msdmanuals.com/professional/pulmonary-disorders/pneumonia/chemical-pneumonitis-and-aspiration-pneumonia', note: 'secondary reference' },
+  { id: 'pn-adultvax', label: 'CDC: Adult immunization schedule notes, United States (2 July 2025, still in effect for 2026-27)', year: 2025, url: 'https://www.cdc.gov/vaccines/hcp/imz-schedules/adult-notes.html' },
+  { id: 'pn-vanc2020', label: 'ASHP/IDSA/PIDS/SIDP 2020: Rybak MJ et al. Therapeutic monitoring of vancomycin for serious MRSA infections. Am J Health Syst Pharm 2020;77:835-64', year: 2020, url: 'https://doi.org/10.1093/ajhp/zxaa036', note: 'recommendation table read via PMC7358040' },
+  { id: 'pn-vq', label: 'Petersson J, Glenny RW. Gas exchange and ventilation-perfusion relationships in the lung. Eur Respir J 2014;44:1023-41', year: 2014, url: 'https://doi.org/10.1183/09031936.00037014', note: 'abstract only' },
+  /* hospital and ventilator pneumonia */
+  { id: 'pn-idsa2016', label: 'IDSA/ATS 2016: Kalil AC et al. Management of adults with hospital-acquired and ventilator-associated pneumonia. Clin Infect Dis 2016;63:e61-111', year: 2016, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4981759/' },
+  { id: 'pn-ers2017', label: 'ERS/ESICM 2017: Torres A et al. International ERS/ESICM/ESCMID/ALAT guidelines for the management of HAP and VAP. Eur Respir J 2017;50:1700582', year: 2017, url: 'https://doi.org/10.1183/13993003.00582-2017' },
+  { id: 'pn-amr2026', label: 'IDSA AMR 2026: Tamma PD et al. IDSA 2026 guidance on the treatment of antimicrobial-resistant gram-negative infections. Clin Infect Dis 2026 (30 July 2026)', year: 2026, url: 'https://www.idsociety.org/practice-guideline/amr-guidance/', note: 'ESBL, AmpC and CRE sections read; Pseudomonas and Acinetobacter via summary' },
+  { id: 'pn-amr-sum', label: 'Guideline Central: IDSA 2026 resistant gram-negative guidance, spotlight on what changed', year: 2026, url: 'https://www.guidelinecentral.com/insights/aug-2026-idsa-treatmentamrgramnegitiveinfection-guideline-spotlight/', note: 'secondary summary' },
+  { id: 'pn-xacduro', label: 'Xacduro (sulbactam-durlobactam) prescribing information, DailyMed', year: 2025, url: 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c0167aec-a89d-4e96-afe5-2ccf3e89fe72' },
+  { id: 'pn-zerbaxa', label: 'Zerbaxa (ceftolozane-tazobactam) prescribing information, revised 05/2026 (FDA)', year: 2026, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/206829s023lbl.pdf' },
+  { id: 'pn-nares', label: 'MRSA nares meta-analysis: Parente DM et al. The clinical utility of MRSA nasal screening to rule out MRSA pneumonia. Clin Infect Dis 2018;67:1-7', year: 2018, url: 'https://doi.org/10.1093/cid/ciy024', note: 'abstract only' },
+  { id: 'pn-shea2022', label: 'SHEA/IDSA/APIC 2022: Klompas M et al. Strategies to prevent VAP, ventilator-associated events and nonventilator HAP in acute-care hospitals: 2022 update. Infect Control Hosp Epidemiol 2022;43:687-713', year: 2022, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10903147/' },
+  { id: 'pn-amikinhal', label: 'AMIKINHAL: Ehrmann S et al. Inhaled amikacin to prevent ventilator-associated pneumonia. N Engl J Med 2023;389:2052-62', year: 2023, url: 'https://doi.org/10.1056/NEJMoa2310307', note: 'abstract only' },
+  { id: 'pn-prophyvap', label: 'PROPHY-VAP: Dahyot-Fizelier C et al. Ceftriaxone to prevent early ventilator-associated pneumonia in patients with acute brain injury. Lancet Respir Med 2024;12:375-85', year: 2024, url: 'https://doi.org/10.1016/S2213-2600(23)00471-X', note: 'abstract only' },
+  { id: 'pn-vae2026', label: 'CDC NHSN: Ventilator-associated event (VAE) protocol, January 2026', year: 2026, url: 'https://www.cdc.gov/nhsn/pdfs/pscManual/10-VAE_FINAL.pdf' },
+  /* respiratory viruses and PJP */
+  { id: 'pn-cdcflu', label: 'CDC: Influenza antiviral medications, summary for clinicians (18 December 2026)', year: 2026, url: 'https://www.cdc.gov/flu/hcp/antivirals/summary-clinicians.html' },
+  { id: 'pn-remapflu', label: 'REMAP-CAP oseltamivir: Murthy S et al. Oseltamivir in critically ill patients with influenza. Lancet 2026 (17 December 2026)', year: 2026, url: 'https://doi.org/10.1016/S0140-6736(26)02249-X', note: 'numbers read via Healio 18 Dec 2026 and the REMAP-CAP explainer' },
+  { id: 'pn-whoflu', label: 'WHO: Clinical practice guidelines for influenza, executive summary', year: 2024, url: 'https://cdn.who.int/media/docs/default-source/health-care-readiness/clinical-guidelines-for-influenza---executive-summary.pdf', note: 'executive summary' },
+  { id: 'pn-idsaflu', label: 'IDSA 2018: Uyeki TM et al. Diagnosis, treatment, chemoprophylaxis and institutional outbreak management of seasonal influenza. Clin Infect Dis 2019;68:e1-47', year: 2018, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6653685/' },
+  { id: 'pn-h5n1', label: 'CDC: Interim guidance on antiviral treatment of human infection with novel influenza A viruses (3 July 2025)', year: 2025, url: 'https://www.cdc.gov/bird-flu/hcp/clinicians-evaluating-patients/interim-guidance-treatment-humans.html' },
+  { id: 'pn-cdccovid', label: 'CDC: COVID-19 outpatient treatment (8 October 2026)', year: 2026, url: 'https://www.cdc.gov/covid/hcp/clinical-care/outpatient-treatment.html' },
+  { id: 'pn-covid-av', label: 'IDSA COVID-19 antivirals: Shumaker AH et al. 2025 guideline update: antiviral treatment for mild to moderate COVID-19 in adults. Clin Infect Dis 2026;82(Suppl 3):i1-17', year: 2025, url: 'https://doi.org/10.1093/cid/ciaf680' },
+  { id: 'pn-covid-im', label: 'IDSA COVID-19 immunomodulators: Nadig N et al. 2025 guideline update: baricitinib vs tocilizumab. Clin Infect Dis 2026;82(Suppl 3):i18-23', year: 2025, url: 'https://doi.org/10.1093/cid/ciaf681' },
+  { id: 'pn-covid-idsa', label: 'IDSA COVID-19 guideline: Bhimraj A et al. Treatment and management of patients with COVID-19 (inpatient recommendations). Clin Infect Dis 2024;78:e250-349', year: 2024, url: 'https://academic.oup.com/cid/article/78/7/e250/6692369', note: 'text dated September 2022' },
+  { id: 'pn-recovery', label: 'RECOVERY dexamethasone: Dexamethasone in hospitalized patients with Covid-19. N Engl J Med 2021;384:693-704', year: 2021, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7383595/', note: 'abstract only' },
+  { id: 'pn-recovery-oral', label: 'RECOVERY oral antivirals: Molnupiravir or nirmatrelvir-ritonavir in patients admitted to hospital with COVID-19. Lancet Infect Dis 2025;25:1000-10', year: 2025, url: 'https://doi.org/10.1016/S1473-3099(25)00093-3', note: 'abstract only' },
+  { id: 'pn-pinetree', label: 'PINETREE: Gottlieb RL et al. Early remdesivir to prevent progression to severe Covid-19 in outpatients. N Engl J Med 2022;386:305-15', year: 2022, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8757570/', note: 'abstract only' },
+  { id: 'pn-epichr', label: 'EPIC-HR: Hammond J et al. Oral nirmatrelvir for high-risk, nonhospitalized adults with Covid-19. N Engl J Med 2022;386:1397-408', year: 2022, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8908851/', note: 'abstract only' },
+  { id: 'pn-paxlovid', label: 'Paxlovid (nirmatrelvir; ritonavir) prescribing information, revised 02/2026 (Pfizer)', year: 2026, url: 'https://labeling.pfizer.com/ShowLabeling.aspx?id=19599' },
+  { id: 'pn-veklury', label: 'Veklury (remdesivir) prescribing information, revised 07/2026 (FDA)', year: 2026, url: 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2026/214787s033lbl.pdf' },
+  { id: 'pn-xocova', label: 'Healio: FDA approves Xocova (ensitrelvir) for COVID-19 prevention after exposure (1 June 2026)', year: 2026, url: 'https://www.healio.com/news/infectious-disease/20260622/fda-approves-xocova-for-covid19-prevention-after-exposure', note: 'news summary; label not opened' },
+  { id: 'pn-pjp-oi', label: 'HHS adult and adolescent opportunistic infection guidelines: Pneumocystis pneumonia (27 May 2026)', year: 2026, url: 'https://clinicalinfo.hiv.gov/sites/g/files/mnhszr391/files/guidelines/documents/adult-adolescent-oi/pneumocystis-pneumonia-adult-adolescent-oi.pdf' },
+  { id: 'pn-pic', label: 'PIC trial: Lemiale V et al. Adjunctive corticosteroids in non-AIDS patients with severe Pneumocystis jirovecii pneumonia. Lancet Respir Med 2025;13:800-8', year: 2025, url: 'https://doi.org/10.1016/S2213-2600(25)00125-0', note: 'abstract only' },
+  { id: 'pn-lowtmp', label: 'Low-dose TMP-SMX treatment for Pneumocystis pneumonia: a systematic review and meta-analysis, 2024', year: 2024, url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11598433/' },
+  { id: 'pn-asco-pjp', label: 'ASCO/IDSA 2018: Taplitz RA et al. Antimicrobial prophylaxis for adult patients with cancer-related immunosuppression. J Clin Oncol 2018;36:3043-54', year: 2018, url: 'https://doi.org/10.1200/JCO.18.00374', note: 'abstract only' },
+  { id: 'pn-hmpv', label: 'CDC MMWR: Human metapneumovirus seasonality and co-circulation with respiratory syncytial virus, United States, 2014-2024. MMWR 2025;74(11)', year: 2025, url: 'https://www.cdc.gov/mmwr/volumes/74/wr/mm7411a1.htm' },
+  { id: 'pn-fluseason', label: 'CDC: Flu season (peak months 1982-83 to 2023-24)', year: 2025, url: 'https://www.cdc.gov/flu/about/season/' },
+  { id: 'pn-covidseason', label: 'Emerging Infectious Diseases 2025;31(8): Biannual SARS-CoV-2 peaks, United States, October 2020 to September 2024', year: 2025, url: 'https://wwwnc.cdc.gov/eid/article/31/8/25-0451' },
+  { id: 'pn-rsv', label: 'CDC: RSV vaccine and immunization guidance for healthcare professionals', year: 2026, url: 'https://www.cdc.gov/vaccines/hcp/by-disease/rsv.html' },
+  { id: 'pn-fluvax', label: 'CDC: Interim clinical considerations for seasonal influenza vaccines, 2026-27 (1 September 2026)', year: 2026, url: 'https://www.cdc.gov/flu/hcp/vax-summary/seasonal-influenza-vaccines.html' },
+  { id: 'pn-covidvax', label: 'CDC: COVID-19 vaccination clinical considerations, 2026-27 (23 September 2026)', year: 2026, url: 'https://www.cdc.gov/covid/hcp/vaccine-considerations' },
+  { id: 'pn-acog', label: 'ACOG: Maternal immunization schedule 2026 (addendum 2 September 2026)', year: 2026, url: 'https://dam.acog.org/download/assets/maternal-immunization-schedule.pdf/3937a78064d811f1a3716ea82fd3e91e' },
+  { id: 'pn-precautions', label: 'CDC: Preventing spread of respiratory viruses when you are sick (18 August 2025)', year: 2025, url: 'https://www.cdc.gov/respiratory-viruses/prevention/precautions-when-sick.html' },
+  { id: 'pn-hcp', label: 'CDC: Viral respiratory infections in healthcare personnel, return to work (11 September 2026)', year: 2026, url: 'https://www.cdc.gov/infection-control/hcp/healthcare-personnel-epidemiology-control/viral-respiratory-infections.html' },
+  { id: 'pn-hanta', label: 'CDC: Clinician brief: hantavirus pulmonary syndrome (8 May 2026)', year: 2026, url: 'https://www.cdc.gov/hantavirus/hcp/clinical-overview/hps.html' },
+];
+
+/* ═════════════════════════ 1. Community-acquired pneumonia */
+
+const tCap: Topic = {
+  id: 'cap',
+  name: 'Community-acquired pneumonia',
+  short: 'CAP',
+  pillar: 'infection',
+  hue: 110,
+  icon: 'Bug',
+  oneLiner: 'Prove it, score it, treat the likely bugs, and stop at day 3 to 5 once the patient is stable.',
+  bigIdeas: [
+    'Pneumonia is a clinical syndrome plus a new infiltrate. A chest X-ray or a skilled lung ultrasound both count.',
+    'Two separate questions: will this patient die (PSI, CURB-65) and does this patient need an ICU (2007 IDSA/ATS criteria)?',
+    'The regimen follows setting, comorbidity and proven resistance risk, not a guess at the organism.',
+    'Stable patients stop at 3 to 4 days when the pneumonia is nonsevere. Severe CAP gets 5 days or more.',
+    'Severe CAP without influenza: hydrocortisone within 24 hours. Nonsevere CAP: no steroids.',
+    'In children, viruses dominate, amoxicillin is the drug, and most need neither an X-ray nor a blood culture.',
+  ],
+  tools: ['cap-severity', 'cxr-patterns', 'cap-regimen', 'treat-days'],
+  facts: [
+    { title: 'Words you need', body: '- Pneumonia: infection of the alveoli and distal airways, filling them with inflammatory fluid.\n- CAP: acquired outside hospital, or showing within 48 h of admission.\n- Consolidation: airspace filled with fluid; bronchi inside stay black (air bronchogram).\n- Atypical organisms: Mycoplasma, Chlamydia, Legionella: no cell wall target or intracellular, so beta-lactams fail.\n- Empiric therapy: treatment before the organism is known.', src: ['pn-ats2019', 'pn-idsa2016'] },
+    { title: 'What causes it', body: 'In 2,259 hospitalized US adults a pathogen was found in only 38%: viruses in 23%, bacteria in 11%. Leading finds were rhinovirus (9%), influenza (6%) and pneumococcus (5%). Incidence climbs from 24.8 per 10,000 adults a year overall to 164.3 at 80 and over.', src: ['pn-epic-adult'] },
+    { title: 'Why the oxygen falls', body: 'Flooded alveoli still receive blood, so blood passes the lung without picking up oxygen (shunt). That is why the SpO₂ rises little with extra FiO₂ when a whole lobe is consolidated.', src: ['pn-vq'] },
+    { title: 'Imaging: X-ray or ultrasound', body: 'ATS 2025 accepts lung ultrasound as an alternative to chest X-ray when a trained operator has suitable equipment. Pooled median sensitivity was 95% for ultrasound and 70% for X-ray (11 studies, 939 patients). Do not repeat imaging if symptoms settle within 5 to 7 days; send eligible smokers to lung cancer screening instead.', src: ['pn-ats2025', 'pn-ats2019'], updated: 'Updated 2025' },
+    { title: 'Site of care: PSI first, CURB-65 second', body: '- PSI is preferred: classes I to III (up to 90 points) carry 0.1 to 2.8% mortality and usually go home; IV (91 to 130) 8.2 to 9.3%; V (over 130) 27 to 31%.\n- CURB-65, one point each: confusion, urea >7 mmol/L (BUN >19 mg/dL), RR ≥30, SBP <90 or DBP ≤60, age ≥65. Thirty-day mortality for 0 to 5: 0.7, 3.2, 3, 17, 41.5 and 57%.\n- Both miss hypoxemia in the young, vomiting, homelessness and frailty: judge those separately.', src: ['pn-ats2019', 'pn-fine1997', 'pn-psi-msd', 'pn-lim2003'], varies: true },
+    { title: 'Severe CAP: 1 major or 3 minor', body: '- Major: vasopressors for septic shock, or mechanical ventilation. Either means ICU now.\n- Minor: RR ≥30; PaO₂/FiO₂ ≤250; multilobar infiltrates; confusion; BUN ≥20 mg/dL; WBC <4,000/µL; platelets <100,000/µL; core temperature <36 °C; hypotension needing aggressive fluids.', src: ['pn-ats2019'] },
+    { title: 'Tests that change treatment', body: '- Blood and sputum cultures: severe CAP, empiric MRSA or Pseudomonas cover, prior infection with either, or hospital stay with IV antibiotics in 90 days. Not in outpatients.\n- Legionella and pneumococcal urinary antigens: severe CAP; Legionella also with an outbreak or recent travel.\n- Influenza PCR when it circulates.\n- Procalcitonin: never a reason to withhold the first dose.', src: ['pn-ats2019'] },
+    { title: 'Outpatient antibiotics', body: '- No comorbidity: amoxicillin 1 g three times daily, or doxycycline 100 mg twice daily. A macrolide alone only where pneumococcal resistance is under 25%.\n- Heart, lung, liver or kidney disease, diabetes, alcoholism, cancer or asplenia: amoxicillin-clavulanate or a cephalosporin plus a macrolide or doxycycline; or levofloxacin 750 mg or moxifloxacin 400 mg daily alone.\n- Positive viral test: no antibiotics if there is no comorbidity; still suggested with comorbidity.', src: ['pn-ats2019', 'pn-ats2025'], updated: 'Updated 2025' },
+    { title: 'Inpatient antibiotics', body: '- Nonsevere: ceftriaxone 1 to 2 g daily (or ampicillin-sulbactam 1.5 to 3 g every 6 h) plus azithromycin 500 mg daily, or a respiratory fluoroquinolone alone.\n- Severe: beta-lactam plus macrolide (preferred in Europe) or plus fluoroquinolone. Never a fluoroquinolone alone.\n- MRSA or Pseudomonas: cover at once if grown before from the airway. If the only risk is a hospital stay with IV antibiotics in 90 days, cover in severe CAP but culture and wait in nonsevere CAP.', src: ['pn-ats2019', 'pn-ers2023'], varies: true },
+    { title: 'Steroids in severe CAP', body: 'CAPE COD gave ICU patients hydrocortisone 200 mg/day by infusion within 24 h, for 4 or 7 days and then a taper (8 or 14 days in all): 28-day deaths fell from 11.9% to 6.2%, intubation from 29.5% to 18.0%. It excluded influenza, septic shock and aspiration. ATS 2025 suggests a corticosteroid in severe CAP (number needed to treat 17) and recommends against it in nonsevere CAP. Europe (2023) reserves it for shock.', src: ['pn-capecod', 'pn-ats2025', 'pn-ers2023'], varies: true, updated: 'Updated 2025' },
+    { title: 'How long', body: 'ATS 2025: once stable, stop before day 5 (minimum 3 days) in outpatients and nonsevere inpatients; 5 days or more in severe CAP. In the PTC trial, patients stable at day 3 who stopped were cured as often as those given 8 days (77% vs 68%). Stable means temperature ≤37.8 °C, HR <100, RR <24, SBP ≥90, SpO₂ ≥90%, clear mind and eating. NICE uses 5 days for adults.', src: ['pn-ats2025', 'pn-ptc', 'pn-ats2019', 'pn-nice2025'], varies: true, updated: 'Updated 2025' },
+    { title: 'Aspiration', body: '- Chemical pneumonitis: hypoxemia minutes to hours after a witnessed aspiration. Support, watch, hold antibiotics; it usually clears in 24 to 48 h.\n- Aspiration pneumonia: develops over hours to days in dependent segments (superior and posterior basal lower lobe, posterior upper lobe). Use standard CAP therapy. Add anaerobic cover only for abscess or empyema.', src: ['pn-ats2019', 'pn-aspiration'] },
+    { title: 'Children: who needs what', body: '- Viruses were found in 66% of hospitalized children and bacteria in 8%. RSV leads under 5; Mycoplasma (19%) from age 5.\n- No routine X-ray if well enough to go home. Image for hypoxemia, marked distress, or no improvement at 48 to 72 h.\n- Admit: SpO₂ <90%, respiratory distress, age 3 to 6 months with likely bacterial CAP, or suspected MRSA. ICU: SpO₂ <92% on FiO₂ ≥0.50.', src: ['pn-epic-child', 'pn-pids2011', 'pn-afp2012'] },
+    { title: 'Children: drugs and days', body: '- Outpatient: amoxicillin 90 mg/kg/day in 2 doses (max 4 g/day). Atypical: azithromycin 10 mg/kg (max 500 mg) then 5 mg/kg (max 250 mg) for 4 days.\n- Admitted and immunized: ampicillin 150 to 200 mg/kg/day every 6 h. Not immunized or severe: ceftriaxone 50 to 100 mg/kg/day.\n- Duration: 5 days beat 10 in SCOUT-CAP; 3 days matched 7 in CAP-IT; NICE uses 3 days from 3 months to 11 years.', src: ['pn-pids2011', 'pn-afp2012', 'pn-scoutcap', 'pn-capit', 'pn-nice2025'], varies: true },
+    { title: 'Effusion and empyema in children', body: 'The 2026 IDSA/PIDS update covers only this problem. Use ultrasound, not CT. Watch small effusions; drain large, purulent, or moderate ones with distress. Use a tube of 12 Fr or less with intrapleural tPA alone, before surgery.', src: ['pn-pids2026'], updated: 'New 2026' },
+    { title: 'Prevention and recovery', body: '- Pneumococcal vaccine: everyone 50 and over, and 19 to 49 with a risk condition: one PCV20 or PCV21, or PCV15 followed by PPSV23 at least 1 year later.\n- Tell adults what to expect: fever gone by 1 week, sputum much less by 4 weeks, cough and breathlessness by 6 weeks, most symptoms by 3 months, normal by 6 months.', src: ['pn-adultvax', 'pn-nice2025'], updated: 'Updated 2025' },
+  ],
+  traps: [
+    'CURB-65 of 1 in a 30-year-old with an SpO₂ of 84% is not "low risk": the score has no oxygen item.',
+    'Two BUN cut-offs: over 19 mg/dL in CURB-65, 20 or more in the severe CAP criteria, 30 or more in PSI.',
+    'HCAP is gone. Nursing home or dialysis alone does not earn vancomycin and piperacillin-tazobactam.',
+    'A normal procalcitonin does not let you withhold antibiotics in radiographic pneumonia.',
+    'Steroids for severe CAP exclude influenza: test before or as you start hydrocortisone.',
+    'No better at 72 hours: think empyema, abscess, resistant or unusual organism, TB, embolism or cancer before simply broadening.',
+    'Right lower quadrant or upper abdominal pain with fever in a child can be a lower lobe pneumonia.',
+    'Ceftriaxone plus nothing is not a ward regimen: beta-lactam alone is not suggested for inpatients in the 2019 guideline.',
+  ],
+};
+
+const qCap: Question[] = [
+  { id: 'cap-1', topic: 'cap', stem: 'A 71-year-old man has cough, fever and a right lower lobe infiltrate. He is alert. RR 24/min, BP 128/74 mmHg, BUN 24 mg/dL. What is his CURB-65 score, and what 30-day mortality did the original study report for it?', choices: ['Score 1, about 3%', 'Score 2, about 3%', 'Score 2, about 9%', 'Score 3, about 17%', 'Score 3, about 41%'], answer: 1, why: 'Age 65 or over and BUN over 19 mg/dL give 2 points; the respiratory rate (needs 30 or more) and blood pressure give none. Lim 2003 reported 3% at a score of 2. The often quoted 9% is not the per-score figure in that paper, and 17% and 41.5% belong to scores 3 and 4.', src: ['pn-lim2003'] },
+  { id: 'cap-2', topic: 'cap', stem: 'A healthy 34-year-old teacher has 3 days of fever and cough, a lingular infiltrate, SpO₂ 96% and normal vital signs. Viral PCR is negative. Local pneumococcal macrolide resistance is 38%. Which prescription fits the ATS/IDSA guideline?', choices: ['Azithromycin 500 mg, then 250 mg daily', 'Levofloxacin 750 mg by mouth once daily', 'Cefuroxime 500 mg plus azithromycin', 'Amoxicillin 1 g by mouth three times daily'], answer: 3, why: 'With no comorbidity, high-dose amoxicillin (or doxycycline 100 mg twice daily) is first line. A macrolide alone needs local pneumococcal resistance under 25%, and here it is 38%. A fluoroquinolone or a beta-lactam plus macrolide is for patients with comorbidity; here it only adds harm and resistance.', src: ['pn-ats2019'] },
+  { id: 'cap-3', topic: 'cap', stem: 'A 58-year-old woman is ventilated for CAP with a PaO₂/FiO₂ of 140. She needs no vasopressor. Influenza and SARS-CoV-2 PCR are negative. Ceftriaxone and azithromycin were given 2 hours ago. What should be added now?', choices: ['Hydrocortisone 200 mg/day IV', 'Dexamethasone 6 mg/day for 10 days', 'Clindamycin for anaerobic cover', 'Vancomycin and piperacillin-tazobactam', 'No further drug until cultures are back'], answer: 0, why: 'This is severe CAP (one major criterion) without influenza. CAPE COD cut 28-day mortality from 11.9% to 6.2% with hydrocortisone 200 mg/day started within 24 hours, and ATS 2025 suggests a corticosteroid. The dexamethasone regimen is for COVID-19. Broad cover needs a resistance risk, and anaerobic cover needs an abscess or empyema.', src: ['pn-capecod', 'pn-ats2025'] },
+  { id: 'cap-4', topic: 'cap', stem: 'A 66-year-old admitted to the ward with CAP is on day 3 of ceftriaxone and azithromycin. Temperature 37.3 °C, HR 82, RR 18, BP 126/70, SpO₂ 94% on room air. He is clear-headed and eating. What is the best next step?', choices: ['Continue IV therapy to finish 7 days', 'Switch to oral drugs to finish 10 days', 'Stop antibiotics today and plan discharge', 'Repeat the chest X-ray, then decide to stop'], answer: 2, why: 'He meets every stability criterion on day 3 of nonsevere CAP. ATS 2025 suggests fewer than 5 days with a 3-day minimum, and in PTC those who stopped at day 3 did as well as those treated for 8 days. X-ray clearing lags behind the patient and does not guide stopping.', src: ['pn-ats2025', 'pn-ptc'] },
+  { id: 'cap-5', topic: 'cap', stem: 'A frontal chest X-ray shows an opacity in the right lower zone. The right heart border is blurred, but the right hemidiaphragm is sharp. Where is the consolidation?', choices: ['Right upper lobe', 'Right middle lobe', 'Right lower lobe', 'Right pleural space'], answer: 1, why: 'Consolidation erases only the border it touches. The right middle lobe lies against the right heart border, so that border blurs while the diaphragm stays sharp. A right lower lobe pneumonia erases the hemidiaphragm and usually leaves the heart border visible. Free pleural fluid blunts the costophrenic angle.', src: ['pn-silhouette'] },
+  { id: 'cap-6', topic: 'cap', stem: 'A 49-year-old is admitted to the ward with nonsevere CAP. She spent 5 days in hospital 6 weeks ago on IV ceftriaxone. She has never grown MRSA or Pseudomonas. What is the guideline approach to MRSA?', choices: ['Start vancomycin and stop it on day 7 of treatment', 'Ignore the risk, because HCAP is no longer a category', 'Give linezolid until sputum culture results are final', 'Send cultures and a nasal PCR; treat only if positive'], answer: 3, why: 'Hospitalization plus IV antibiotics in 90 days is a weaker risk than prior MRSA isolation. In nonsevere CAP you test and withhold; in severe CAP you would cover while testing. HCAP was abandoned, but individual risk factors still count. A negative nasal PCR has a negative predictive value of about 98% in CAP.', src: ['pn-ats2019', 'pn-nares'] },
+  { id: 'cap-7', topic: 'cap', stem: 'A 3-year-old (15 kg), fully immunized, has fever, cough and focal crackles. SpO₂ is 96%, she drinks well and is not distressed. You suspect bacterial pneumonia and plan to send her home. Which plan is best?', choices: ['Amoxicillin 675 mg twice daily for 5 days, without an X-ray', 'Azithromycin 150 mg, then 75 mg daily, for 5 days in all', 'Chest X-ray and blood culture, then amoxicillin for 10 days', 'Ceftriaxone 750 mg IM daily until the fever has settled'], answer: 0, why: '90 mg/kg/day x 15 kg is 1,350 mg/day, or 675 mg twice daily. Children well enough for home need no routine X-ray or blood culture, and 5 days was better than 10 in SCOUT-CAP. Azithromycin alone misses pneumococcus, and Mycoplasma is uncommon under 5. Ceftriaxone is for children who are admitted or not immunized.', src: ['pn-pids2011', 'pn-afp2012', 'pn-scoutcap'] },
+  { id: 'cap-8', topic: 'cap', stem: 'A 78-year-old vomits during sedation and is seen to aspirate. Within an hour his SpO₂ is 88% and there are new infiltrates at both bases. He is afebrile. What is the best management?', choices: ['Ampicillin-sulbactam 3 g IV every 6 hours', 'Methylprednisolone 1 mg/kg IV daily', 'Oxygen and close observation, no antibiotics', 'Metronidazole added to ceftriaxone'], answer: 2, why: 'Onset within minutes to hours of witnessed aspiration is chemical pneumonitis: an acid burn, sterile at first, that usually clears in 24 to 48 hours. Watch for fever and purulent sputum, because about a quarter develop bacterial infection. Steroids are not recommended, and anaerobic cover is only for abscess or empyema.', src: ['pn-ats2019', 'pn-aspiration'] },
+  { id: 'cap-9', topic: 'cap', stem: 'A 62-year-old with CAP has: RR 32/min, new confusion, BUN 28 mg/dL, PaO₂/FiO₂ 290, WBC 14,000/µL, platelets 180,000/µL, BP 108/66 mmHg, one lobe involved. She needs neither a vasopressor nor a ventilator. How do you classify her?', choices: ['Nonsevere, because no major criterion is present', 'Nonsevere, because the PaO₂/FiO₂ is above 250', 'Severe, because three minor criteria are present', 'Severe, because her age and BUN raise the PSI class'], answer: 2, why: 'Severe CAP needs 1 major or 3 minor criteria. She has three minors: RR 30 or more, confusion, and BUN 20 mg/dL or more. Oxygenation counts only at 250 or below, but it is not needed here. PSI predicts death and guides admission; it does not define severe CAP or ICU need.', src: ['pn-ats2019'] },
+];
+
+const fCap: Flashcard[] = [
+  { id: 'fc-cap-1', topic: 'cap', front: 'Define community-acquired pneumonia by the clock', back: 'Lung infection that starts outside hospital, or shows itself less than 48 h after admission.' },
+  { id: 'fc-cap-2', topic: 'cap', front: 'CURB-65: the five items', back: 'Confusion; Urea >7 mmol/L (BUN >19 mg/dL); RR ≥30; BP systolic <90 or diastolic ≤60; age ≥65.' },
+  { id: 'fc-cap-3', topic: 'cap', front: 'CURB-65: 30-day mortality for scores 0 to 5', back: '0.7%, 3.2%, 3%, 17%, 41.5%, 57% (Lim 2003).' },
+  { id: 'fc-cap-4', topic: 'cap', front: 'PSI class cut-offs', back: 'I: age ≤50 with no illness or bad vital sign. II ≤70, III 71 to 90, IV 91 to 130, V >130 points.' },
+  { id: 'fc-cap-5', topic: 'cap', front: 'Two major criteria for severe CAP', back: 'Septic shock needing vasopressors; respiratory failure needing mechanical ventilation. One is enough. Otherwise 3 of 9 minor.' },
+  { id: 'fc-cap-6', topic: 'cap', front: 'When may a macrolide be used alone in CAP?', back: 'Outpatient without comorbidity, where pneumococcal macrolide resistance is under 25%.' },
+  { id: 'fc-cap-7', topic: 'cap', front: 'Hydrocortisone regimen in CAPE COD', back: '200 mg/day IV infusion started within 24 h, 4 or 7 days, then taper; 8 or 14 days in all. Not for influenza.' },
+  { id: 'fc-cap-8', topic: 'cap', front: 'Clinical stability: the numbers', back: 'T ≤37.8 °C, HR <100, RR <24, SBP ≥90, SpO₂ ≥90% (or baseline O₂), normal mentation, eating.' },
+  { id: 'fc-cap-9', topic: 'cap', front: 'Shortest CAP course once stable (ATS 2025)', back: 'Nonsevere: 3 to 4 days (minimum 3). Severe: 5 days or more.' },
+  { id: 'fc-cap-10', topic: 'cap', front: 'Silhouette sign: four borders, four lobes', back: 'Right heart: middle lobe. Left heart: lingula. Right diaphragm: right lower. Left diaphragm or descending aorta: left lower.' },
+  { id: 'fc-cap-11', topic: 'cap', front: 'Outpatient amoxicillin dose for a child with CAP', back: '90 mg/kg/day in 2 doses, max 4 g/day, for 5 days if improving.' },
+  { id: 'fc-cap-12', topic: 'cap', front: 'Virus test positive in outpatient CAP: antibiotics?', back: 'No comorbidity: suggest none. Any comorbidity or inpatient: suggest giving them (ATS 2025).' },
+];
+
+const cCap: CaseFile[] = [
+  {
+    id: 'case-cap-1', topic: 'cap', title: 'The breathless farmer', setting: 'Emergency department, January. A 63-year-old man with type 2 diabetes, 4 days of cough and fever.',
+    steps: [
+      { prompt: 'The chest X-ray shows right middle and lower lobe consolidation. How severe is this?', data: [{ label: 'RR', value: '34/min', flag: 'high' }, { label: 'BP', value: '102/64 mmHg' }, { label: 'SpO₂', value: '91% on 6 L/min', flag: 'low' }, { label: 'PaO₂/FiO₂', value: '190', flag: 'low' }, { label: 'BUN', value: '26 mg/dL', flag: 'high' }, { label: 'Mental state', value: 'clear' }],
+        choices: [
+          { text: 'Severe CAP: 4 minor criteria', correct: true, feedback: 'RR ≥30, PaO₂/FiO₂ ≤250, multilobar infiltrates and BUN ≥20 make four. Three are enough: he needs a high-dependency or ICU bed.' },
+          { text: 'Nonsevere: CURB-65 is only 2', feedback: 'CURB-65 (urea and RR) predicts mortality. It does not decide ICU need: the 2007 criteria do, and he meets four.' },
+          { text: 'Nonsevere: no major criterion is present', feedback: 'A major criterion is one route. Three or more minor criteria are the other.' },
+        ] },
+      { prompt: 'What do you send before the first antibiotic dose?', choices: [
+        { text: 'A sputum Gram stain only; blood cultures have a low yield in pneumonia', feedback: 'The yield is low overall, but severe CAP is one of the settings where blood cultures are recommended.' },
+        { text: 'Blood and sputum cultures, urinary antigens, influenza and COVID PCR', correct: true, feedback: 'Severe CAP is the indication for cultures and both urinary antigens. The influenza result also decides the steroid question.' },
+        { text: 'Procalcitonin, and antibiotics only if it is above 0.25 µg/L', feedback: 'Procalcitonin cannot exclude bacterial CAP. Treat radiographic pneumonia whatever the level.' },
+      ] },
+      { prompt: 'He has no prior MRSA or Pseudomonas and has not been in hospital for 3 years. QTc is 420 ms. Choose the regimen.', choices: [
+        { text: 'Levofloxacin 750 mg IV daily', feedback: 'A fluoroquinolone alone is fine on the ward but not for severe CAP.' },
+        { text: 'Vancomycin, piperacillin-tazobactam and azithromycin', feedback: 'No prior isolation and no recent hospital stay with IV antibiotics: this adds kidney injury and C. difficile, not benefit.' },
+        { text: 'Ceftriaxone 2 g and azithromycin 500 mg IV', correct: true, feedback: 'Beta-lactam plus macrolide is the preferred pair in severe CAP and covers pneumococcus, Legionella and Mycoplasma.' },
+        { text: 'Ceftriaxone 2 g IV daily alone', feedback: 'This leaves Legionella uncovered. Combination therapy is recommended in severe CAP.' },
+      ] },
+      { prompt: 'Influenza and SARS-CoV-2 PCR are negative. Three hours later he is on high-flow oxygen, FiO₂ 0.60. What do you add?', choices: [
+        { text: 'Hydrocortisone 200 mg/day by infusion', correct: true, feedback: 'He matches the CAPE COD population and is within 24 h. Expect higher insulin needs; GI bleeding and hospital infection did not rise in the trial.' },
+        { text: 'Nothing: steroids are for septic shock only', feedback: 'That is the 2023 European position. ATS 2025 suggests corticosteroids for severe CAP with or without shock.' },
+        { text: 'Oseltamivir, in case the PCR was falsely negative', feedback: 'A negative molecular test in the airway makes influenza unlikely. If suspicion stays high, repeat on a lower sample.' },
+      ] },
+      { prompt: 'Day 5. Pneumococcal antigen was positive. He is on 2 L/min, T 37.1 °C, HR 78, RR 18, BP 128/76, eating and clear. What now?', choices: [
+        { text: 'Continue ceftriaxone to day 10 because the disease was severe', feedback: 'Severe CAP needs 5 days or more, not a fixed 10. He is stable at day 5.' },
+        { text: 'Stop antibiotics today and taper hydrocortisone', correct: true, feedback: 'Stable and past the 5-day floor for severe CAP. Taper the steroid as in the trial and offer PCV20 or PCV21 before he leaves.' },
+        { text: 'Repeat CT to prove the consolidation has cleared', feedback: 'Radiographic clearing takes weeks. Do not image a patient who is improving.' },
+      ] },
+    ],
+    takeaway: 'Score ICU need with the 2007 criteria, culture severe CAP, pair a beta-lactam with a macrolide, start hydrocortisone within 24 h if influenza is out, and stop once stable at day 5.', src: ['pn-ats2019', 'pn-ats2025', 'pn-capecod', 'pn-ers2023', 'pn-adultvax'],
+  },
+  {
+    id: 'case-cap-2', topic: 'cap', title: 'Tummy ache with a fever', setting: 'Pediatric emergency department, March. A 6-year-old girl, 22 kg, fully immunized.',
+    steps: [
+      { prompt: 'She has 2 days of fever, vomiting and upper abdominal pain. The abdomen is soft. What do you do first?', data: [{ label: 'Temperature', value: '39.6 °C', flag: 'high' }, { label: 'RR', value: '44/min', flag: 'high' }, { label: 'SpO₂', value: '88% on room air', flag: 'low' }, { label: 'HR', value: '142/min', flag: 'high' }],
+        choices: [
+          { text: 'Abdominal ultrasound for appendicitis', feedback: 'A soft abdomen with tachypnea and hypoxemia points to the chest. Lower lobe pneumonia often presents as abdominal pain.' },
+          { text: 'Oxygen, then a chest X-ray', correct: true, feedback: 'SpO₂ under 90% means oxygen, admission and an X-ray. In a well child with a normal SpO₂ the X-ray would not be routine.' },
+          { text: 'Oral amoxicillin and review in 48 hours', feedback: 'Hypoxemia is an admission criterion. She is not an outpatient.' },
+        ] },
+      { prompt: 'The X-ray shows right lower lobe consolidation without fluid. Local penicillin resistance is low. First-line treatment?', choices: [
+        { text: 'Ampicillin 825 to 1,100 mg IV every 6 hours', correct: true, feedback: '150 to 200 mg/kg/day x 22 kg is 3,300 to 4,400 mg/day in 4 doses: the choice for an immunized child without life-threatening disease.' },
+        { text: 'Ceftriaxone 2,000 mg IV once daily plus vancomycin 330 mg every 6 hours', feedback: 'Keep ceftriaxone for unimmunized or very sick children, and vancomycin for suspected MRSA.' },
+        { text: 'Azithromycin 220 mg IV once daily as single therapy', feedback: 'Mycoplasma is possible at 6, but a lobar pneumonia with a sudden high fever is pneumococcal until shown otherwise.' },
+      ] },
+      { prompt: 'At 60 hours she is still febrile at 39.4 °C and her breathing is worse. What next?', data: [{ label: 'SpO₂', value: '92% on 2 L/min', flag: 'low' }, { label: 'Percussion', value: 'dull at the right base' }, { label: 'CRP', value: '286 mg/L', flag: 'high' }],
+        choices: [
+          { text: 'Add azithromycin and wait another 48 hours', feedback: 'No improvement at 48 to 72 h calls for a search for complications, and the dull base gives you the direction.' },
+          { text: 'CT of the chest with contrast', feedback: 'Ultrasound comes first: no radiation, and it shows septations. CT or MRI is for when ultrasound is unavailable or unclear.' },
+          { text: 'Repeat X-ray and chest ultrasound', correct: true, feedback: 'IDSA/PIDS 2026 prefers ultrasound to CT for a moderate or large effusion: it sizes, grades and marks the fluid.' },
+        ] },
+      { prompt: 'Ultrasound shows a large, septated effusion. What is the first-line procedure?', choices: [
+        { text: 'Video-assisted thoracoscopic surgery today', feedback: 'Drainage with fibrinolytics is preferred over surgical debridement as the first step in most cases.' },
+        { text: 'A 24 Fr chest drain without fibrinolytics', feedback: 'The 2026 guideline suggests 12 Fr or less rather than 14 Fr or more, and septations need a fibrinolytic.' },
+        { text: 'A 10 Fr chest drain with intrapleural tPA', correct: true, feedback: 'The 2026 guideline suggests tubes of 12 Fr or less with tPA alone; adding DNase was not favored in children.' },
+        { text: 'Antibiotics alone, with ultrasound in 48 hours', feedback: 'Observation is for small, uncomplicated effusions. A large one is drained.' },
+      ] },
+    ],
+    takeaway: 'Fever, tachypnea and abdominal pain: look at the chest. No better at 48 to 72 h means ultrasound; a large effusion gets a small tube and tPA. Antibiotics then run 2 to 4 weeks.', src: ['pn-pids2011', 'pn-pids2026', 'pn-epic-child'],
+  },
+];
+
+export const DOMAIN: Domain = { sources, topics: [tCap], questions: [...qCap], flashcards: [...fCap], cases: [...cCap], notConfirmed: ['x'] };
