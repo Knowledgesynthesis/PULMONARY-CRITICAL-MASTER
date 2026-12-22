@@ -1,45 +1,51 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import { ThemeProvider } from '@/contexts/ThemeContext'
-import { Header } from '@/components/layout/Header'
-import { Home } from '@/pages/Home'
-import { Asthma } from '@/pages/Asthma'
-import { COPD } from '@/pages/COPD'
-import { Pneumonia } from '@/pages/Pneumonia'
-import { Tuberculosis } from '@/pages/Tuberculosis'
-import { PulmonaryEmbolism } from '@/pages/PulmonaryEmbolism'
-import { ARDS } from '@/pages/ARDS'
-import { OSA } from '@/pages/OSA'
-import { Cases } from '@/pages/Cases'
-import { Assessment } from '@/pages/Assessment'
-import { Glossary } from '@/pages/Glossary'
-import { Settings } from '@/pages/Settings'
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Shell } from '@/components/layout/Shell';
+import Home from '@/pages/Home';
 
-function App() {
+const Learn = lazy(() => import('@/pages/Learn'));
+const LearnTopic = lazy(() => import('@/pages/LearnTopic'));
+const NotePage = lazy(() => import('@/pages/NotePage'));
+const Cases = lazy(() => import('@/pages/Cases'));
+const CasePage = lazy(() => import('@/pages/CasePage'));
+const Practice = lazy(() => import('@/pages/Practice'));
+const Flashcards = lazy(() => import('@/pages/Flashcards'));
+const Formulas = lazy(() => import('@/pages/Formulas'));
+const Sources = lazy(() => import('@/pages/Sources'));
+const NotFound = lazy(() => import('@/pages/NotFound'));
+
+const OLD: [string, string][] = [
+  ['/asthma', '/learn/asthma-attack'], ['/copd', '/learn/copd-exac'], ['/pneumonia', '/learn/cap'], ['/tuberculosis', '/learn/tb-disease'],
+  ['/pulmonary-embolism', '/learn/pe-dx'], ['/ards', '/learn/ards-dx'], ['/osa', '/learn/osa'],
+  ['/assessment', '/practice'], ['/glossary', '/flashcards'], ['/settings', '/sources'],
+];
+
+export default function App() {
   return (
-    <ThemeProvider>
-      <Router>
-        <div className="min-h-screen bg-background">
-          <Header />
-          <main className="container mx-auto px-4 py-8">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/asthma" element={<Asthma />} />
-              <Route path="/copd" element={<COPD />} />
-              <Route path="/pneumonia" element={<Pneumonia />} />
-              <Route path="/tuberculosis" element={<Tuberculosis />} />
-              <Route path="/pulmonary-embolism" element={<PulmonaryEmbolism />} />
-              <Route path="/ards" element={<ARDS />} />
-              <Route path="/osa" element={<OSA />} />
-              <Route path="/cases" element={<Cases />} />
-              <Route path="/assessment" element={<Assessment />} />
-              <Route path="/glossary" element={<Glossary />} />
-              <Route path="/settings" element={<Settings />} />
-            </Routes>
-          </main>
-        </div>
-      </Router>
-    </ThemeProvider>
-  )
+    <BrowserRouter>
+      <Shell>
+        <Suspense fallback={<div className="py-20 text-center text-muted-foreground">Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/learn" element={<Learn />} />
+            <Route path="/learn/intubation" element={<NotePage id="intubation" />} />
+            <Route path="/learn/sedation" element={<NotePage id="sedation" />} />
+            <Route path="/learn/:id" element={<LearnTopic />} />
+            <Route path="/cases" element={<Cases />} />
+            <Route path="/cases/:id" element={<CasePage />} />
+            <Route path="/practice" element={<Practice />} />
+            <Route path="/flashcards" element={<Flashcards />} />
+            <Route path="/formulas" element={<Formulas />} />
+            <Route path="/sources" element={<Sources />} />
+            {/* links from the first version of the app */}
+            {OLD.flatMap(([from, to]) => [
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />,
+              <Route key={from + '/*'} path={from + '/*'} element={<Navigate to={to} replace />} />,
+            ])}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </Shell>
+    </BrowserRouter>
+  );
 }
-
-export default App
