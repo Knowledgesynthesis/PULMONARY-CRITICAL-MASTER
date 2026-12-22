@@ -146,7 +146,7 @@ function FlowMap({ p, strat }: { p: P.DxPatient; strat: P.Strategy }) {
       {line('g', 'M115,222 L115,234', lit.img && !direct)}
       {line('h', 'M170,202 L298,202 L298,222', !p.unstable && !percOut && strat.verdict === 'out')}
       {box('stable', 60, 4, 110, 'Stable?', p.unstable ? 'no: shock' : 'yes', 215)}
-      {box('echo', 230, 4, 122, 'Bedside echo + UFH', 'RV strain: reperfuse', 0)}
+      {box('echo', 230, 4, 122, 'Bedside echo', 'and call for help', 0)}
       {box('perc', 60, 64, 110, 'PERC', p.pregnant ? 'not in pregnancy' : p.gestalt < 15 ? `${P.percFails(p)} of 8 fail` : 'gestalt 15% or more', 265)}
       {box('score', 60, 124, 110, p.pregnant ? 'YEARS' : 'Pretest score', p.pregnant ? `${P.yearsItems(p)} items` : `Wells ${P.wells(p)}`, 215)}
       {box('dd', 60, 184, 110, 'D-dimer', tag, 38)}
@@ -198,7 +198,7 @@ function PeWorkup() {
         <div className="min-w-0 space-y-3">
           <div className="rounded-xl border p-2"><FlowMap p={p} strat={cur} /></div>
           {p.unstable ? (
-            <Verdict tone="stop" title="Skip the scores: shock with suspected PE">Start weight-based UFH, do a bedside echo now. CTPA if immediately available. If CT is not feasible and the echo shows unequivocal RV pressure overload, that is enough to reperfuse.</Verdict>
+            <Verdict tone="stop" title="Skip the scores: shock with suspected PE">Do a bedside echo now and call the critical care or PE team. CTPA if it is immediately available. If CT is not feasible, clear RV pressure overload on echo is enough to act on as PE.</Verdict>
           ) : (
             <>
               <div className="overflow-hidden rounded-xl border text-sm" aria-live="polite">
@@ -213,7 +213,7 @@ function PeWorkup() {
                 <Note tone="info" title="Only one rule is validated in pregnancy">{p.dvtSigns ? 'Leg signs: compression ultrasound first. A clot there means treat, no chest imaging.' : 'PERC, Wells and age-adjusted cut-offs were not built for pregnancy. Pregnancy-adapted YEARS spared CTPA in 65% of women seen in the first trimester and 32% in the third.'}</Note>
               ) : outs > 0 && imgs > 0 ? (
                 <Note tone="warn" title={`Rules disagree: ${outs} stop, ${imgs} image`}>All were validated as whole pathways. Choose one before the D-dimer comes back and stay with it; picking the rule that gives the answer you want raises the miss rate.</Note>
-              ) : <Note tone="ok" title={outs === all.length ? 'Every rule agrees: stop here' : imgs > 0 ? 'No rule excludes PE' : 'Next step: D-dimer'}>{imgs > 0 ? 'Go to imaging. With high probability start anticoagulation while you wait, unless bleeding risk is high.' : 'Tap a rule to see its route on the map.'}</Note>}
+              ) : <Note tone="ok" title={outs === all.length ? 'Every rule agrees: stop here' : imgs > 0 ? 'No rule excludes PE' : 'Next step: D-dimer'}>{imgs > 0 ? 'Go to imaging.' : 'Tap a rule to see its route on the map.'}</Note>}
             </>
           )}
         </div>
@@ -262,7 +262,7 @@ function PeBayes() {
               <text x={70} y={16} textAnchor="middle" fontWeight={700}>Pretest %</text><text x={180} y={16} textAnchor="middle" fontWeight={700}>Likelihood ratio</text><text x={290} y={16} textAnchor="middle" fontWeight={700}>Post-test %</text>
               {[70, 180, 290].map((x) => <line key={x} x1={x} x2={x} y1={x === 180 ? ym(120) : 38} y2={x === 180 ? ym(0.008) : 282} stroke="currentColor" strokeOpacity={0.5} />)}
               {FAG_P.map((v) => <g key={`l${v}`}><line x1={66} x2={74} y1={yl(v)} y2={yl(v)} stroke="currentColor" strokeOpacity={0.6} /><text x={62} y={yl(v) + 3} textAnchor="end">{Number((v * 100).toFixed(1))}</text><line x1={286} x2={294} y1={yr(v)} y2={yr(v)} stroke="currentColor" strokeOpacity={0.6} /><text x={298} y={yr(v) + 3}>{Number((v * 100).toFixed(1))}</text></g>)}
-              {FAG_LR.map((v) => <g key={`m${v}`}><line x1={176} x2={184} y1={ym(v)} y2={ym(v)} stroke="currentColor" strokeOpacity={0.6} /><text x={v >= 1 ? 188 : 172} y={ym(v) + 3} textAnchor={v >= 1 ? 'start' : 'end'} fontSize={8} opacity={0.8}>{v}</text></g>)}
+              {FAG_LR.map((v) => <g key={`m${v}`}><line x1={176} x2={184} y1={ym(v)} y2={ym(v)} stroke="currentColor" strokeOpacity={0.6} />{[0.01, 0.1, 1, 10, 100].includes(v) && <text x={v >= 1 ? 188 : 172} y={ym(v) + 3} textAnchor={v >= 1 ? 'start' : 'end'} fontSize={9} opacity={0.8}>{v}</text>}</g>)}
               <rect x={284} y={yr(0.02)} width={12} height={yr(0.0009) - yr(0.02)} fill={GREEN} opacity={0.25} />
             </g>
             <line x1={70} y1={yl(p0)} x2={290} y2={yr(post)} stroke={col} strokeWidth={3} strokeLinecap="round" />

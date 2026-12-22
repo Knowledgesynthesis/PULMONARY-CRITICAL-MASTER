@@ -999,7 +999,7 @@ function AlveolusPic({ pattern, on }: { pattern: string; on: boolean }) {
       {Array.from({ length: 12 }, (_, i) => <ellipse key={i} cx={14 + i * 25} cy={80} rx={7} ry={5} fill="hsl(0 75% 45%)" />)}
       {on && Array.from({ length: 22 }, (_, i) => { const u = 0.15 + 0.7 * P.hash2(i, 1), v = P.hash2(i, 2); return <ellipse key={i} cx={30 + 240 * u} cy={58 - 38 * v * Math.sin(Math.PI * u)} rx={5} ry={3.6} fill="hsl(0 75% 45%)" />; })}
       {on && cap && [70, 98, 158, 220, 250].map((x) => <g key={x}><circle cx={x} cy={64} r={8} fill="hsl(265 45% 70%)" stroke="hsl(265 50% 35%)" /><circle cx={x - 3} cy={63} r={2.4} fill="hsl(265 60% 30%)" /><circle cx={x + 3} cy={65} r={2.4} fill="hsl(265 60% 30%)" /></g>)}
-      <g fontSize={10} fill="currentColor"><text x={6} y={14}>{on ? 'blood in the airspace' : 'air in the airspace'}</text><text x={6} y={112}>capillary</text><text x={6} y={134}>{!on ? 'Lavage clears: the alveoli are not the source.' : cap ? 'Capillaritis: neutrophils (purple) eat holes in the wall.' : dad ? 'Diffuse alveolar damage: hyaline membranes (pink).' : pattern === 'Unknown' ? 'Wall not seen: serology and biopsy decide.' : 'Bland: red cells leak through an intact wall.'}</text></g>
+      <g fontSize={10} fill="currentColor"><text x={6} y={156}>{on ? 'Above the wall: blood in the airspace.' : 'Above the wall: air in the airspace.'}</text><text x={6} y={112}>capillary</text><text x={6} y={134}>{!on ? 'Lavage clears: the alveoli are not the source.' : cap ? 'Capillaritis: neutrophils (purple) eat holes in the wall.' : dad ? 'Diffuse alveolar damage: hyaline membranes (pink).' : pattern === 'Unknown' ? 'Wall not seen: serology and biopsy decide.' : 'Bland: red cells leak through an intact wall.'}</text></g>
     </svg>
   );
 }

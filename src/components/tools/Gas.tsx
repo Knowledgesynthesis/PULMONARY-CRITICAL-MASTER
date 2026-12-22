@@ -337,7 +337,7 @@ function VqLab() {
                   {iso.map((c, k) => (
                     <g key={c.s}>
                       <path d={pathOf(c.p.map(([a, b]) => [a, Math.min(600, b)]), sx, sy)} fill="none" stroke={`hsl(${n0(200 - k * 38)} 70% 48%)`} strokeWidth={2} />
-                      <text x={sx(k === 0 ? 0.8 : 0.985)} y={k === 0 ? sy(530) : sy(Math.min(590, c.p[38][1])) - 4} textAnchor="end" fontSize={10} fill="currentColor">{pct(c.s)}</text>
+                      <text x={sx(k === 0 ? 0.8 : 0.985)} y={k === 0 ? sy(530) : k === 5 ? sy(0) - 3 : sy(Math.min(590, c.p[38][1])) - 4} textAnchor="end" fontSize={10} fill="currentColor">{k === 4 ? '' : k === 5 ? '40% and 50%' : pct(c.s)}</text>
                     </g>
                   ))}
                   <circle cx={sx(fio2)} cy={sy(G.clamp(now.pao2, 0, 600))} r={6} fill={RED} stroke="hsl(var(--background))" strokeWidth={2} />
@@ -1078,7 +1078,7 @@ function RoxTracker() {
                   <path d={`${pathOf(f, sx, sy)} L${sx(13)},${sy(4.88)} L${sx(0)},${sy(4.88)}Z`} fill={AMBER} fillOpacity={0.16} />
                   <path d={`${pathOf(f, sx, sy)} L${sx(13)},${sy(0)} L${sx(0)},${sy(0)}Z`} fill={RED} fillOpacity={0.16} />
                   <text x={sx(0.2)} y={sy(4.88) - 4} fontSize={10} fill="currentColor">4.88</text>
-                  {HRS.map((h) => <text key={h} x={sx(h)} y={sy(G.ROX_FAIL[h]) + 13} textAnchor="middle" fontSize={10} fill="currentColor">{G.ROX_FAIL[h]}</text>)}
+                  {HRS.map((h) => <text key={h} x={sx(h)} y={sy(0) - 4} textAnchor="middle" fontSize={10} fill="currentColor">{'< '}{G.ROX_FAIL[h]}</text>)}
                   <path d={pathOf(hrs.map((h): [number, number] => [h, Math.min(Y, val(h))]), sx, sy)} fill="none" stroke="currentColor" strokeWidth={2} />
                   {hrs.map((h) => (
                     <g key={h}>

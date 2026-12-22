@@ -485,7 +485,7 @@ function AsthmaVent() {
                 <text x={sx(39.5)} y={sy(lim) - 4} fontSize={10} textAnchor="end" fill={RED}>20 mL/kg ({n0(lim)} mL)</text>
                 <path d={pathOf(tr, sx, sy)} fill="none" stroke={BLUE} strokeWidth={2} strokeLinejoin="round" />
                 <line x1={sx(0)} x2={sx(40)} y1={sy(o.trapped)} y2={sy(o.trapped)} stroke={VIOLET} strokeDasharray="2 3" />
-                <text x={sx(39.5)} y={sy(o.trapped) - 4} fontSize={10} textAnchor="end" fill={VIOLET}>trapped {n0(o.trapped)} mL</text>
+                <text x={sx(0.5)} y={sy(o.trapped) - 4} fontSize={10} fill={VIOLET}>trapped {n0(o.trapped)} mL</text>
               </g>
             )}
           </Plot>
@@ -523,7 +523,7 @@ function AsthmaVent() {
           <div className="mt-2"><Verdict tone={good ? 'ok' : advice.tone} title={advice.title}>{advice.body}{s.peep > 0 && ' Set PEEP adds nothing while the patient is passive; sources use 0 to 5.'}</Verdict></div>
         </div>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">High peak pressure with a safe plateau is airway resistance, not lung stretch: do not cut flow to fix it. In Tuxen's patients peak pressure followed flow, while hyperinflation followed tidal volume and expiratory time.</p>
+      <p className="mt-2 text-xs text-muted-foreground">High peak pressure with a safe plateau is airway resistance, not lung stretch: do not cut flow to fix it. In Tuxen's patients peak pressure followed flow, while hyperinflation followed tidal volume and expiratory time. PaCO2 is modeled: dead space grows as the lung overfills, so a faster rate buys less than you expect.</p>
 
       <div className="mt-4 rounded-xl border p-3">
         <div className="font-semibold">Drill: blood pressure 62/40 minutes after connecting the ventilator</div>
